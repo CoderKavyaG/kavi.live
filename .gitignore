@@ -1,0 +1,19 @@
+# Dependencies & build
+node_modules/
+.next/
+out/
+
+# Local env files
+.env
+.env*.local
+
+# OS / temp / local backups
+.DS_Store
+Thumbs.db
+data/*.tmp
+data/*.backup.json
+data/*.pre-*.json
+chaos-audit/
+
+# NOTE: data/board-store.json and public/uploads/ are intentionally TRACKED
+# so edits made in local /admin persist into deployments.
