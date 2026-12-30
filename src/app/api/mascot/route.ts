@@ -168,8 +168,8 @@ export async function POST(req: NextRequest) {
       action = { type: "zone", target: "center", label: "center on home →" };
     }
 
-    // 7. Coffee chat / booking
-    else if (/coffee|chat|call|meet|book|chandigarh/.test(lower)) {
+    // 7. Coffee chat / booking (require "book a call/chat/coffee/slot" so "books" hits Bookshelf!)
+    else if (/\b(coffee|chat|call|meet|schedule|chandigarh)\b|\bbook\s+(a\s+)?(call|chat|coffee|time|slot|meeting)\b/.test(lower)) {
       reply = "grab a coffee? kavya does 15-min virtual chats or real iced coffee in chandigarh. i'll unfold the thermal receipt DM for you right now!";
       action = { type: "coffee", label: "open coffee receipt ☕" };
     }
