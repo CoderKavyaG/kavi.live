@@ -265,14 +265,51 @@ const ARMORY_ITEMS: ArmoryWeapon[] = [
  *  - Where I Learned It
  */
 export function TechArmory({
+  autoItems,
   onJump,
 }: {
+  autoItems?: {
+    id: string;
+    name: string;
+    codename: string;
+    weaponClass: string;
+    learnedAt: string;
+    usedIn: string[];
+    accent: string;
+  }[];
   onJump?: (link: UsedInLink) => void;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const active = ARMORY_ITEMS.find((w) => w.id === (selectedId || hoveredId)) || null;
+  const items: ArmoryWeapon[] =
+    autoItems && autoItems.length > 0
+      ? autoItems.map((ai) => {
+          const base = ARMORY_ITEMS.find((b) => b.id === ai.id);
+          return {
+            id: ai.id,
+            name: ai.name,
+            weapon: ai.codename,
+            weaponClass: (ai.weaponClass as ArmoryWeapon["weaponClass"]) || "BACKEND",
+            learnedFrom: ai.learnedAt,
+            usedIn: ai.usedIn.map((lbl) => ({
+              label: lbl,
+              targetType: "zone" as const,
+              targetId: "projects",
+            })),
+            accent: ai.accent,
+            svg:
+              base?.svg || (
+                <svg width="44" height="36" viewBox="0 0 44 36">
+                  <rect x="6" y="8" width="32" height="20" rx="4" fill="#f4f4f0" stroke="#141413" strokeWidth="2" />
+                  <circle cx="22" cy="18" r="5" fill={ai.accent} stroke="#141413" strokeWidth="1.5" />
+                </svg>
+              ),
+          };
+        })
+      : ARMORY_ITEMS;
+
+  const active = items.find((w) => w.id === (selectedId || hoveredId)) || null;
 
   return (
     <div
@@ -303,7 +340,7 @@ export function TechArmory({
 
       {/* Pegboard Grid (6×2) */}
       <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        {ARMORY_ITEMS.map((item, idx) => {
+        {items.map((item, idx) => {
           const isOpen = (selectedId || hoveredId) === item.id;
           return (
             <button

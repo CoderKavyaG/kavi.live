@@ -51,6 +51,7 @@ import { WhiteboardDog } from "./WhiteboardDog";
 import { InteractiveBookshelf } from "./InteractiveBookshelf";
 import { VintageTurntable } from "./VintageTurntable";
 import { TechArmory } from "./TechArmory";
+import { deriveArmoryFromStore } from "@/lib/deriveArmory";
 import { RichSocialCard } from "./RichSocialCard";
 import { MobileBoard } from "./MobileBoard";
 import { StudioAtmosphere } from "./StudioAtmosphere";
@@ -1848,6 +1849,11 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
           ────────────────────────────────────────── */}
           <div className="absolute z-20" style={{ left: 1920, top: 3180 }}>
             <TechArmory
+              autoItems={deriveArmoryFromStore({
+                projects: liveData.projects,
+                experience: liveData.experience,
+                graveyard: liveData.graveyard,
+              })}
               onJump={(link) => {
                 if (link.targetType === "zone") {
                   webPullZone(link.targetId as BoardZoneKey);

@@ -55,10 +55,12 @@ function UploadButton({
   accept,
   label,
   onUploaded,
+  onError,
 }: {
   accept: string;
   label: string;
   onUploaded: (url: string) => void;
+  onError?: (msg: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -69,8 +71,16 @@ function UploadButton({
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const json = await res.json();
-      if (json.ok && json.url) onUploaded(json.url);
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.ok && json.url) {
+        onUploaded(json.url);
+      } else {
+        const msg = json?.error || `Upload failed (HTTP ${res.status}).`;
+        onError ? onError(msg) : alert(msg);
+      }
+    } catch {
+      const msg = "Network error while uploading file.";
+      onError ? onError(msg) : alert(msg);
     } finally {
       setBusy(false);
       e.target.value = "";
@@ -116,6 +126,8 @@ export default function AdminStudioPage() {
   const [ytFetchUrl, setYtFetchUrl] = useState("");
   const [ytFetching, setYtFetching] = useState(false);
   const [deskSubTab, setDeskSubTab] = useState<"books" | "vinyl">("books");
+  const [bookQuery, setBookQuery] = useState("");
+  const [bookFetching, setBookFetching] = useState(false);
 
   const loadStore = async () => {
     const res = await fetch("/api/admin/data", { cache: "no-store" });
@@ -337,7 +349,6 @@ export default function AdminStudioPage() {
     { id: "photos", label: `Life Board (${store.polaroids.length}/${(store.lifeFolders || []).length})` },
     { id: "experience", label: `Experience (${store.experience.length})` },
     { id: "socials", label: `Socials (${store.socials.length})` },
-    { id: "armory", label: `Armory (${(store.armory || []).length})` },
     { id: "polls", label: `Board & Polls (${(store.polls || []).length})` },
     { id: "desk", label: `Books & Vinyl (${(store.bookshelf || []).length}/${(store.tracks || []).length})` },
     { id: "widgets", label: `Widgets (${store.widgets.length})` },
@@ -1028,26 +1039,23 @@ export default function AdminStudioPage() {
                         placeholder="Folder name"
                         className="flex-1 min-w-[160px] px-2.5 py-1.5 border border-[#141413] bg-white font-marker text-2xl"
                       />
-                      <input
-                        value={activeFolder.tag || ""}
-                        onChange={(e) => {
-                          const next = [...folders];
-                          next[folderIdx] = { ...activeFolder, tag: e.target.value };
-                          setStore({ ...store, lifeFolders: next });
-                        }}
-                        placeholder="Tag"
-                        className="w-28 px-2.5 py-1.5 border border-[#141413] bg-white font-mono text-xs"
-                      />
                       <UploadButton
                         accept="image/*"
                         label="+ Add Image to Folder"
+                        onError={(msg) => flash(`✗ ${msg}`)}
                         onUploaded={(url) => {
-                          const next = [...folders];
-                          next[folderIdx] = {
-                            ...activeFolder,
-                            images: [...(activeFolder.images || []), { id: `img-${Date.now()}`, src: url, caption: "" }],
-                          };
-                          setStore({ ...store, lifeFolders: next });
+                          setStore((prev: any) => {
+                            const prevFolders = prev.lifeFolders || [];
+                            const next = [...prevFolders];
+                            const cur = next[folderIdx];
+                            if (!cur) return prev;
+                            next[folderIdx] = {
+                              ...cur,
+                              images: [...(cur.images || []), { id: `img-${Date.now()}`, src: url, caption: "" }],
+                            };
+                            return { ...prev, lifeFolders: next };
+                          });
+                          flash("Image added — click SAVE ALL CHANGES to publish!");
                         }}
                       />
                       <button
@@ -1075,7 +1083,7 @@ export default function AdminStudioPage() {
                               next[folderIdx] = { ...activeFolder, images: imgs };
                               setStore({ ...store, lifeFolders: next });
                             }}
-                            placeholder="Caption"
+                            placeholder="Caption (optional)"
                             className="w-full px-1.5 py-0.5 border border-[#141413]/40 font-mono text-[10px]"
                           />
                           <button
@@ -1343,34 +1351,68 @@ export default function AdminStudioPage() {
 
                   {/* Book Editor Cards */}
                   <div className="lg:col-span-7 bg-white border-2 border-[#141413] p-5 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="font-marker text-2xl text-[#2563eb]">Manage Spines</span>
-                      <button
-                        onClick={() =>
-                          setStore({
-                            ...store,
-                            bookshelf: [
-                              ...books,
-                              {
-                                id: `bk-${Date.now()}`,
-                                title: "New Book",
-                                author: "Author",
-                                category: "BACKEND",
-                                status: "Queued",
-                                takeaway: "one-line takeaway...",
-                                color: "#1e3a8a",
-                                textColor: "#ffffff",
-                                height: 158,
-                                thickness: 36,
-                              },
-                            ],
-                          })
-                        }
-                        className="px-3 py-1.5 bg-[#2563eb] text-white font-mono text-xs font-bold inline-flex items-center gap-1"
-                      >
-                        <Plus className="w-3.5 h-3.5" /> Add Book
-                      </button>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-marker text-2xl text-[#2563eb]">Manage Books &amp; Real Covers</span>
+                      <span className="font-mono text-[9.5px] text-[#141413]/55">powered by Open Library &amp; Google Books</span>
                     </div>
+
+                    {/* Auto-Fetch Book by Name */}
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const q = bookQuery.trim();
+                        if (!q) return;
+                        setBookFetching(true);
+                        try {
+                          const r = await fetch(`/api/book-lookup?q=${encodeURIComponent(q)}`);
+                          const j = await r.json();
+                          if (r.ok && j.ok && j.book) {
+                            setStore((prev: any) => ({
+                              ...prev,
+                              bookshelf: [
+                                ...(prev.bookshelf || []),
+                                {
+                                  id: `bk-${Date.now()}`,
+                                  title: j.book.title,
+                                  author: j.book.author,
+                                  category: j.book.category,
+                                  status: "Reading",
+                                  takeaway: j.book.takeaway || "one-line takeaway...",
+                                  coverUrl: j.book.coverUrl || "",
+                                  color: "#1e3a8a",
+                                  textColor: "#ffffff",
+                                  height: 152,
+                                  thickness: 36,
+                                },
+                              ],
+                            }));
+                            setBookQuery("");
+                            flash(`Fetched "${j.book.title}" with real cover — click SAVE ALL CHANGES!`);
+                          } else {
+                            flash(`✗ ${j?.error || "Book not found."}`);
+                          }
+                        } catch {
+                          flash("✗ Network error fetching book.");
+                        } finally {
+                          setBookFetching(false);
+                        }
+                      }}
+                      className="flex flex-wrap gap-2 p-2.5 bg-[#eff6ff] border border-[#2563eb]/45"
+                    >
+                      <input
+                        value={bookQuery}
+                        onChange={(e) => setBookQuery(e.target.value)}
+                        placeholder="Type a book name (e.g. Zero to One, Atomic Habits)..."
+                        className="flex-1 min-w-[200px] px-2.5 py-1.5 border border-[#141413] bg-white font-mono text-xs"
+                      />
+                      <button
+                        type="submit"
+                        disabled={bookFetching}
+                        className="px-3.5 py-1.5 bg-[#2563eb] text-white font-mono text-xs font-bold hover:opacity-90 disabled:opacity-50"
+                      >
+                        {bookFetching ? "Fetching..." : "Auto-Fetch & Add"}
+                      </button>
+                    </form>
 
                     {books.length === 0 ? (
                       <div className="p-8 border-2 border-dashed border-[#141413]/25 text-center font-marker text-2xl opacity-55">
@@ -1381,12 +1423,16 @@ export default function AdminStudioPage() {
                         {books.map((bk: any, i: number) => (
                           <div key={bk.id} className="p-3.5 border-2 border-[#141413]/35 bg-[#fafafa] space-y-2 text-xs">
                             <div className="flex flex-wrap gap-2 items-center">
-                              <input
-                                type="color"
-                                value={bk.color || "#1e3a8a"}
-                                onChange={(e) => { const l = [...books]; l[i] = { ...bk, color: e.target.value }; setStore({ ...store, bookshelf: l }); }}
-                                className="w-7 h-7 border border-[#141413] cursor-pointer shrink-0"
-                              />
+                              {bk.coverUrl ? (
+                                <img src={bk.coverUrl} alt={bk.title} className="w-9 h-12 object-cover border border-[#141413] shrink-0" />
+                              ) : (
+                                <input
+                                  type="color"
+                                  value={bk.color || "#1e3a8a"}
+                                  onChange={(e) => { const l = [...books]; l[i] = { ...bk, color: e.target.value }; setStore({ ...store, bookshelf: l }); }}
+                                  className="w-7 h-7 border border-[#141413] cursor-pointer shrink-0"
+                                />
+                              )}
                               <input
                                 value={bk.title}
                                 onChange={(e) => { const l = [...books]; l[i] = { ...bk, title: e.target.value }; setStore({ ...store, bookshelf: l }); }}
@@ -1853,13 +1899,31 @@ export default function AdminStudioPage() {
           <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white border-2 border-[#141413] p-5 space-y-3">
               <div className="font-marker text-2xl">Coffee Date &amp; GitHub Tally</div>
-              <input value={store.siteSettings?.calUrl || ""} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), calUrl: e.target.value } })} placeholder="Cal.com / Calendly URL (optional)" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
-              <input value={store.siteSettings?.coffeeVenue || ""} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), coffeeVenue: e.target.value } })} placeholder="Venue label" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
-              <input value={(store.siteSettings?.timeSlots || []).join(", ")} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), timeSlots: e.target.value.split(",").map((s: string) => s.trim()).filter(Boolean) } })} placeholder="Time slots (comma separated)" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
+              <div className="space-y-0.5">
+                <label className="font-mono text-[10px] uppercase text-[#141413]/55">Cal.com / Calendly URL (optional — leave blank for direct receipt DM)</label>
+                <input value={store.siteSettings?.calUrl || ""} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), calUrl: e.target.value } })} placeholder="Cal.com / Calendly URL (optional)" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
+              </div>
+              <div className="space-y-0.5">
+                <label className="font-mono text-[10px] uppercase text-[#141413]/55">Coffee Venue Label</label>
+                <input value={store.siteSettings?.coffeeVenue || ""} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), coffeeVenue: e.target.value } })} placeholder="e.g. Chandigarh IRL / 15-min GMeet" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
+              </div>
+              <div className="space-y-0.5">
+                <label className="font-mono text-[10px] uppercase text-[#141413]/55">Time Slots (comma separated)</label>
+                <input value={(store.siteSettings?.timeSlots || []).join(", ")} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), timeSlots: e.target.value.split(",").map((s: string) => s.trim()).filter(Boolean) } })} placeholder="Weekday Eve IST, Weekend Morning, Flexible" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
+              </div>
               <hr className="border-dashed border-[#141413]/25" />
-              <input value={store.siteSettings?.githubUsername || ""} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), githubUsername: e.target.value } })} placeholder="GitHub username" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
-              <input value={store.siteSettings?.githubPeakLabel || ""} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), githubPeakLabel: e.target.value } })} placeholder="Peak-week label" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
-              <input value={store.siteSettings?.githubBlankTooltip || ""} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), githubBlankTooltip: e.target.value } })} placeholder="Blank-day tooltip" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
+              <div className="space-y-0.5">
+                <label className="font-mono text-[10px] uppercase text-[#141413]/55">GitHub Username</label>
+                <input value={store.siteSettings?.githubUsername || ""} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), githubUsername: e.target.value } })} placeholder="CoderKavyaG" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
+              </div>
+              <div className="space-y-0.5">
+                <label className="font-mono text-[10px] uppercase text-[#141413]/55">Peak-Week Annotation</label>
+                <input value={store.siteSettings?.githubPeakLabel || ""} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), githubPeakLabel: e.target.value } })} placeholder="↑ didn't sleep this week" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
+              </div>
+              <div className="space-y-0.5">
+                <label className="font-mono text-[10px] uppercase text-[#141413]/55">Blank-Day Tooltip</label>
+                <input value={store.siteSettings?.githubBlankTooltip || ""} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), githubBlankTooltip: e.target.value } })} placeholder="0 public commits — brainstorming" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
+              </div>
             </div>
 
             <div className="bg-white border-2 border-[#141413] p-5 space-y-3">

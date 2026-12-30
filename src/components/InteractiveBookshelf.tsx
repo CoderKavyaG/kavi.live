@@ -92,12 +92,17 @@ export function InteractiveBookshelf({ books }: { books?: BookItem[] }) {
             {isMini && <CactusBookend />}
             {list.map((book, idx) => {
               const isOpen = (selectedId || hoveredId) === book.id;
-              const h = isWideTitle
-                ? Math.max(162, book.height || 162)
-                : book.height || 132 + ((idx * 13) % 30);
-              const w = isWideTitle
-                ? Math.max(38, book.thickness || 38)
-                : book.thickness || 25 + ((idx * 7) % 10);
+              const hasCover = Boolean(book.coverUrl);
+              const h = hasCover
+                ? 152
+                : isWideTitle
+                  ? Math.max(162, book.height || 162)
+                  : book.height || 132 + ((idx * 13) % 30);
+              const w = hasCover
+                ? 98
+                : isWideTitle
+                  ? Math.max(38, book.thickness || 38)
+                  : book.thickness || 25 + ((idx * 7) % 10);
               const tilt = count === 1 ? -1.5 : idx === 3 ? -3.5 : ((idx % 5) - 2) * 0.8;
 
               return (
@@ -109,11 +114,13 @@ export function InteractiveBookshelf({ books }: { books?: BookItem[] }) {
                   onMouseLeave={() => setHoveredId(null)}
                   onClick={() => setSelectedId((prev) => (prev === book.id ? null : book.id))}
                   title={`${book.title} — ${book.author}`}
-                  className="shrink-0 relative flex flex-col items-center justify-between py-2.5 px-1 border-[1.8px] border-[#141413] rounded-[2px] transition-all duration-200 cursor-pointer focus:outline-none"
+                  className={`shrink-0 relative flex flex-col items-center justify-between border-[1.8px] border-[#141413] rounded-[2px] overflow-hidden transition-all duration-200 cursor-pointer focus:outline-none ${
+                    hasCover ? "p-0 bg-[#18181b]" : "py-2.5 px-1"
+                  }`}
                   style={{
                     width: w,
                     height: h,
-                    backgroundColor: book.color,
+                    backgroundColor: hasCover ? "#18181b" : book.color,
                     color: book.textColor || "#141413",
                     transform: isOpen
                       ? "translateY(-14px) rotate(0deg) scale(1.06)"
@@ -124,20 +131,31 @@ export function InteractiveBookshelf({ books }: { books?: BookItem[] }) {
                     zIndex: isOpen ? 20 : 1,
                   }}
                 >
-                  <span className="w-3/4 h-[1.5px] bg-current opacity-35 shrink-0" />
-                  <span
-                    className={`font-mono font-bold tracking-tight leading-none whitespace-nowrap ${
-                      isWideTitle ? "text-[9.5px]" : "text-[8.5px] overflow-hidden text-ellipsis max-h-[112px]"
-                    }`}
-                    style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-                  >
-                    {isWideTitle
-                      ? book.title
-                      : book.title.length > 22
-                        ? book.title.slice(0, 21) + "…"
-                        : book.title}
-                  </span>
-                  <span className="w-3/4 h-[1.5px] bg-current opacity-35 shrink-0" />
+                  {hasCover ? (
+                    <img
+                      src={book.coverUrl}
+                      alt={book.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <>
+                      <span className="w-3/4 h-[1.5px] bg-current opacity-35 shrink-0" />
+                      <span
+                        className={`font-mono font-bold tracking-tight leading-none whitespace-nowrap ${
+                          isWideTitle ? "text-[9.5px]" : "text-[8.5px] overflow-hidden text-ellipsis max-h-[112px]"
+                        }`}
+                        style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+                      >
+                        {isWideTitle
+                          ? book.title
+                          : book.title.length > 22
+                            ? book.title.slice(0, 21) + "…"
+                            : book.title}
+                      </span>
+                      <span className="w-3/4 h-[1.5px] bg-current opacity-35 shrink-0" />
+                    </>
+                  )}
                 </button>
               );
             })}
@@ -155,8 +173,15 @@ export function InteractiveBookshelf({ books }: { books?: BookItem[] }) {
           data-clickable="true"
           className="absolute bottom-[calc(100%+14px)] left-1/2 -translate-x-1/2 w-[290px] max-w-[85vw] z-40 bg-[#fef9c3] text-[#141413] border-2 border-[#141413] p-3.5 shadow-[5px_5px_0_#141413] rotate-[0.8deg]"
         >
-          <div className="flex items-start justify-between gap-2">
-            <div>
+          <div className="flex items-start justify-between gap-2.5">
+            {activeBook.coverUrl && (
+              <img
+                src={activeBook.coverUrl}
+                alt={activeBook.title}
+                className="w-12 h-[72px] object-cover border border-[#141413] shrink-0 shadow-[2px_2px_0_rgba(20,20,19,0.25)]"
+              />
+            )}
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 mb-1">
                 <span className="inline-block px-1.5 py-0.5 bg-[#141413] text-white font-mono text-[8px] font-bold">
                   {activeBook.category}
