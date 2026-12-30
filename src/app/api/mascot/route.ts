@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     let action: MascotAction = null;
 
     // 2. Greetings & playful small talk
-    if (/^(hi+|hello+|hey+|yo+|sup+|hola|namaste|heyy+)\b[!.?]*$/.test(lower)) {
+    if (/^(hi+|hello+|hey+|yo+|sup+|hola|namaste|heyy+)(\s+(there|byte|woof|buddy|pup|dog))?\b[!.?]*$/i.test(lower)) {
       reply = pick(
         [
           "woof! hey there! i'm Byte — kavya's whiteboard dog. ask me about any project, his internships, what he's reading, or what's spinning on the turntable!",

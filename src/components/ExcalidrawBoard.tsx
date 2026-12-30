@@ -495,53 +495,7 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
 
     // (Removed dangling static LinkedIn blue threads so empty space stays completely clean)
 
-    // Blog-to-Blog & Blog-to-Project dashed spider-web yarn threads (calmed under heavy scale!)
-    const entries = layout.entries;
-    const seenPairs = new Set<string>();
-    const heavyLinks = entries.length > 10;
-    entries.forEach((en: any, ei: number) => {
-      (en.relatedBlogIds || []).forEach((targetId: string) => {
-        const pairKey = [en.id, targetId].sort().join("::");
-        if (seenPairs.has(pairKey)) return;
-        seenPairs.add(pairKey);
-        const target = entries.find((x: any) => x.id === targetId);
-        if (!target) return;
-        const sx = en.x + (en.w || 280) * 0.5;
-        const sy = en.y + (en.h || 190) * 0.5;
-        const ex = target.x + (target.w || 280) * 0.5;
-        const ey = target.y + (target.h || 190) * 0.5;
-        list.push({
-          id: `blog-link-${pairKey}`,
-          from: en.id,
-          to: target.id,
-          d: `M ${sx} ${sy} C ${(sx + ex) / 2} ${Math.min(sy, ey) - 65}, ${(sx + ex) / 2} ${Math.max(sy, ey) + 45}, ${ex} ${ey}`,
-          color: heavyLinks ? "rgba(234,88,12,0.28)" : "#ea580c",
-          seed: 850 + ei,
-          width: heavyLinks ? 1.1 : 2.0,
-          dash: [6, 5],
-          pins: heavyLinks ? [] : [{ x: sx, y: sy }, { x: ex, y: ey }],
-        });
-      });
-      (en.relatedProjectIds || []).forEach((projId: string, pi: number) => {
-        const target = layout.projects.find((p: any) => p.id === projId);
-        if (!target) return;
-        const sx = en.x + (en.w || 280) * 0.88;
-        const sy = en.y + (en.h || 190) * 0.72;
-        const ex = target.x + (target.w || 420) * 0.25;
-        const ey = target.y + 20;
-        list.push({
-          id: `blog-proj-${en.id}-${projId}`,
-          from: en.id,
-          to: projId,
-          d: `M ${sx} ${sy} C ${sx + 260} ${sy + 140}, ${ex - 160} ${ey - 220}, ${ex} ${ey}`,
-          color: heavyLinks ? "rgba(13,148,136,0.16)" : "#0d9488",
-          seed: 880 + ei + pi,
-          width: heavyLinks ? 0.9 : 1.6,
-          dash: [8, 7],
-          pins: heavyLinks ? [] : [{ x: sx, y: sy }, { x: ex, y: ey }],
-        });
-      });
-    });
+    // (Removed auto-drawn cross-board blog-to-project lines so Bookshelf, Vlogs & Wakeup stay completely clean)
 
     return list;
   }, [layout, liveData.experience, liveData.linkedinJourney, liveData.archiveStickies, liveData.graveyard, liveData.socials, activeExpId]);

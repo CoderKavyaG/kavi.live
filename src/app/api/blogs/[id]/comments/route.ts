@@ -6,18 +6,24 @@ import { checkRateLimitAsync } from "@/lib/rateLimit";
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
+  const visitorId = (req.nextUrl.searchParams.get("visitorId") || "").trim();
   const store = await readStoreAsync();
   const entry = store.entries.find((e) => e.id === id);
   if (!entry) {
     return NextResponse.json({ error: "Entry not found" }, { status: 404 });
   }
+  const likedBy: string[] = Array.isArray((entry as any).likedBy)
+    ? (entry as any).likedBy
+    : [];
+  const likes = likedBy.length;
   return NextResponse.json(
     {
-      likes: entry.initialLikes ?? 0,
+      likes,
+      liked: Boolean(visitorId && likedBy.includes(visitorId)),
       comments: entry.initialComments ?? [],
     },
     { headers: { "Cache-Control": "no-store" } }
@@ -28,7 +34,7 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const limited = await checkRateLimitAsync(req, "comments", 12, 60_000);
+  const limited = await checkRateLimitAsync(req, "comments", 20, 60_000);
   if (limited) return limited;
   try {
     const { id } = await context.params;
@@ -40,36 +46,59 @@ export async function POST(
         return { status: 404, payload: { error: "Entry not found" } };
       }
 
-      const entry = store.entries[idx];
+      const entry = store.entries[idx] as any;
+      if (!Array.isArray(entry.likedBy)) entry.likedBy = [];
+
       if (body.action === "like") {
-        const delta = body.delta === -1 ? -1 : 1;
-        entry.initialLikes = Math.max(0, (entry.initialLikes ?? 0) + delta);
-      } else {
-        const text = String(body.text ?? "").trim().slice(0, 1200);
-        const author = String(body.author ?? "Anonymous_00").trim().slice(0, 60);
-        if (!text) {
-          return { status: 400, payload: { error: "Comment cannot be empty" } };
+        const visitorId = String(body.visitorId || "").trim().slice(0, 64);
+        if (!visitorId) {
+          return { status: 400, payload: { error: "Missing visitorId for like" } };
         }
-        entry.initialComments = [
-          ...(entry.initialComments ?? []),
-          {
-            id: `c_${Date.now()}`,
-            author,
-            text,
-            date: new Date().toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-            }),
+        const already = entry.likedBy.includes(visitorId);
+        if (already) {
+          entry.likedBy = entry.likedBy.filter((v: string) => v !== visitorId);
+        } else {
+          entry.likedBy.push(visitorId);
+        }
+        entry.initialLikes = entry.likedBy.length;
+        store.entries[idx] = entry;
+        return {
+          status: 200,
+          payload: {
+            ok: true,
+            likes: entry.likedBy.length,
+            liked: !already,
+            comments: entry.initialComments ?? [],
           },
-        ];
+        };
       }
 
+      // Unlimited comments allowed per visitor using their permanent identity + avatar
+      const text = String(body.text ?? "").trim().slice(0, 1200);
+      const author = String(body.author ?? "Reader_01").trim().slice(0, 60);
+      const avatar = body.avatar ? String(body.avatar).trim().slice(0, 260) : undefined;
+      if (!text) {
+        return { status: 400, payload: { error: "Comment cannot be empty" } };
+      }
+      entry.initialComments = [
+        ...(entry.initialComments ?? []),
+        {
+          id: `c_${Date.now()}`,
+          author,
+          avatar,
+          text,
+          date: new Date().toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          }),
+        },
+      ];
       store.entries[idx] = entry;
       return {
         status: 200,
         payload: {
           ok: true,
-          likes: entry.initialLikes,
+          likes: entry.likedBy.length,
           comments: entry.initialComments,
         },
       };

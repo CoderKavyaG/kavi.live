@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Dices, Heart, MessageSquare, Send, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, MessageSquare, Send, X } from "lucide-react";
 import { FormattedMarkdown } from "./RichTextEditor";
 
-interface RandomIdentity {
+interface PermanentIdentity {
+  visitorId: string;
   handle: string;
+  avatar: string;
   color: string;
 }
 
@@ -13,23 +15,33 @@ const ADJECTIVES = ["Midnight", "Sketchy", "Curious", "Caffeine", "Pixel", "Quan
 const NOUNS = ["Architect", "Fox", "Builder", "Scribbler", "Otter", "Compiler", "Hawk", "Tinkerer", "Nomad", "Maker"];
 const COLORS = ["#dc2626", "#2563eb", "#16a34a", "#ea580c", "#9333ea", "#0d9488"];
 
-function generateIdentity(): RandomIdentity {
+function buildAvatarUrl(seed: string): string {
+  return `https://api.dicebear.com/9.x/notionists-neutral/svg?seed=${encodeURIComponent(
+    seed
+  )}&backgroundColor=fef9c3,dbeafe,dcfce7,fce7f3,ede9fe`;
+}
+
+function generateIdentity(): PermanentIdentity {
   const a = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
   const n = NOUNS[Math.floor(Math.random() * NOUNS.length)];
   const num = String(Math.floor(10 + Math.random() * 89));
   const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-  return { handle: `${a}${n}_${num}`, color };
+  const handle = `${a}${n}_${num}`;
+  const visitorId = `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
+  return { visitorId, handle, avatar: buildAvatarUrl(handle), color };
 }
 
-function SketchAvatar({ handle, color }: RandomIdentity) {
-  const initials = handle.slice(0, 2).toUpperCase();
+function CharacterAvatar({ src, alt, size = 28 }: { src?: string; alt: string; size?: number }) {
+  const url = src || buildAvatarUrl(alt);
   return (
-    <svg width="24" height="24" viewBox="0 0 28 28" className="shrink-0">
-      <circle cx="14" cy="14" r="12" fill={color} fillOpacity="0.18" stroke="#141413" strokeWidth="1.7" />
-      <text x="14" y="18" textAnchor="middle" fontSize="10" fontWeight="700" fill="#141413" fontFamily="monospace">
-        {initials}
-      </text>
-    </svg>
+    <img
+      src={url}
+      alt={alt}
+      width={size}
+      height={size}
+      className="rounded-full border-[1.6px] border-[#141413] bg-[#fef9c3] object-cover shrink-0"
+      style={{ width: size, height: size }}
+    />
   );
 }
 
@@ -49,7 +61,7 @@ export function FieldNotebookReader({
 }) {
   const [chapterIdx, setChapterIdx] = useState(0);
   const [showCommentsMobile, setShowCommentsMobile] = useState(false);
-  const [identity, setIdentity] = useState<RandomIdentity | null>(null);
+  const [identity, setIdentity] = useState<PermanentIdentity | null>(null);
   const [likes, setLikes] = useState(0);
   const [liked, setLiked] = useState(false);
   const [comments, setComments] = useState<any[]>([]);
@@ -76,30 +88,38 @@ export function FieldNotebookReader({
     setShowCommentsMobile(false);
     setVideoFailed(false);
 
+    let currentId: PermanentIdentity;
     const savedId = localStorage.getItem("kavi_reader_identity");
     if (savedId) {
       try {
-        setIdentity(JSON.parse(savedId));
+        const parsed = JSON.parse(savedId);
+        currentId = {
+          visitorId: parsed.visitorId || `v_${parsed.handle || Date.now()}`,
+          handle: parsed.handle || "Reader_01",
+          avatar: parsed.avatar || buildAvatarUrl(parsed.handle || "Reader_01"),
+          color: parsed.color || "#2563eb",
+        };
       } catch {
-        const next = generateIdentity();
-        localStorage.setItem("kavi_reader_identity", JSON.stringify(next));
-        setIdentity(next);
+        currentId = generateIdentity();
       }
     } else {
-      const next = generateIdentity();
-      localStorage.setItem("kavi_reader_identity", JSON.stringify(next));
-      setIdentity(next);
+      currentId = generateIdentity();
     }
+    localStorage.setItem("kavi_reader_identity", JSON.stringify(currentId));
+    setIdentity(currentId);
 
-    setLiked(localStorage.getItem(`kavi_liked_${entry.id}`) === "1");
-    setLikes(entry.initialLikes ?? 0);
+    setLikes(0);
+    setLiked(false);
     setComments(entry.initialComments ?? []);
 
-    fetch(`/api/blogs/${entry.id}/comments`, { cache: "no-store" })
+    fetch(`/api/blogs/${entry.id}/comments?visitorId=${encodeURIComponent(currentId.visitorId)}`, {
+      cache: "no-store",
+    })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data) return;
-        setLikes(data.likes ?? entry.initialLikes ?? 0);
+        setLikes(data.likes ?? 0);
+        setLiked(Boolean(data.liked));
         setComments(data.comments ?? []);
       })
       .catch(() => {});
@@ -120,22 +140,18 @@ export function FieldNotebookReader({
 
   const activeChapter = chapters[chapterIdx] || chapters[0];
 
-  const reroll = () => {
-    const next = generateIdentity();
-    localStorage.setItem("kavi_reader_identity", JSON.stringify(next));
-    setIdentity(next);
-  };
-
   const handleLike = async () => {
-    const nextLiked = !liked;
-    setLiked(nextLiked);
-    setLikes((l) => Math.max(0, l + (nextLiked ? 1 : -1)));
-    localStorage.setItem(`kavi_liked_${entry.id}`, nextLiked ? "1" : "0");
-    await fetch(`/api/blogs/${entry.id}/comments`, {
+    if (!identity) return;
+    const res = await fetch(`/api/blogs/${entry.id}/comments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "like", delta: nextLiked ? 1 : -1 }),
-    }).catch(() => {});
+      body: JSON.stringify({ action: "like", visitorId: identity.visitorId }),
+    }).catch(() => null);
+    if (res && res.ok) {
+      const j = await res.json();
+      setLikes(j.likes ?? 0);
+      setLiked(Boolean(j.liked));
+    }
   };
 
   const handleComment = async (e: React.FormEvent) => {
@@ -144,7 +160,11 @@ export function FieldNotebookReader({
     const res = await fetch(`/api/blogs/${entry.id}/comments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ author: identity.handle, text: commentText.trim() }),
+      body: JSON.stringify({
+        author: identity.handle,
+        avatar: identity.avatar,
+        text: commentText.trim(),
+      }),
     });
     if (res.ok) {
       const json = await res.json();
@@ -172,20 +192,11 @@ export function FieldNotebookReader({
       </div>
 
       {identity && (
-        <div className="px-2.5 py-1.5 bg-white/85 border border-[#141413]/20 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-mono text-[9.5px] min-w-0">
-            <SketchAvatar {...identity} />
-            <span className="truncate">
-              as <strong>{identity.handle}</strong>
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={reroll}
-            className="px-1.5 py-0.5 border border-[#141413]/35 hover:bg-[#fef9c3] font-mono text-[9px] inline-flex items-center gap-1 shrink-0"
-          >
-            <Dices className="w-2.5 h-2.5" /> reroll
-          </button>
+        <div className="px-2.5 py-1.5 bg-white/85 border border-[#141413]/20 flex items-center gap-2 font-mono text-[9.5px] min-w-0">
+          <CharacterAvatar src={identity.avatar} alt={identity.handle} size={26} />
+          <span className="truncate">
+            posting as <strong>{identity.handle}</strong>
+          </span>
         </div>
       )}
 
@@ -210,12 +221,15 @@ export function FieldNotebookReader({
           <p className="font-marker text-base text-[#141413]/45">no margin notes yet — be the first!</p>
         ) : (
           comments.map((c: any) => (
-            <div key={c.id} className="p-2.5 bg-white/90 border border-[#141413]/25 space-y-0.5">
-              <div className="flex items-center justify-between font-mono text-[9px]">
-                <span className="font-bold">{c.author}</span>
-                <span className="text-[#141413]/45">{c.date}</span>
+            <div key={c.id} className="p-2.5 bg-white/90 border border-[#141413]/25 flex gap-2.5 items-start">
+              <CharacterAvatar src={c.avatar} alt={c.author} size={24} />
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="flex items-center justify-between font-mono text-[9px]">
+                  <span className="font-bold truncate">{c.author}</span>
+                  <span className="text-[#141413]/45 shrink-0">{c.date}</span>
+                </div>
+                <p className="text-xs leading-snug text-[#141413]/85 break-words">{c.text}</p>
               </div>
-              <p className="text-xs leading-snug text-[#141413]/85">{c.text}</p>
             </div>
           ))
         )}
