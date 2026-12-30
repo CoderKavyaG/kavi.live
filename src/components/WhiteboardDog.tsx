@@ -5,7 +5,7 @@ import { Send, X } from "lucide-react";
 
 interface MascotAction {
   type: "zone" | "project" | "coffee" | "url";
-  target?: "center" | "experience" | "projects" | "blogs" | "photos" | "socials" | "contact";
+  target?: "center" | "experience" | "projects" | "graveyard" | "blogs" | "photos" | "socials" | "contact";
   id?: string;
   url?: string;
   label: string;
