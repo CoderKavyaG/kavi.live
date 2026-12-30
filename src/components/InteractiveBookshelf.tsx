@@ -71,9 +71,6 @@ export function InteractiveBookshelf({ books }: { books?: BookItem[] }) {
             the reading queue
           </span>
         </div>
-        <span className="font-mono text-[9px] text-[#141413]/55 whitespace-nowrap shrink-0">
-          {count} {count === 1 ? "spine" : "spines"} · hover/tap
-        </span>
       </div>
 
       {/* Dynamic Horizontal Shelf of Standing Book Spines + Cute Bookends */}
@@ -209,7 +206,7 @@ export function InteractiveBookshelf({ books }: { books?: BookItem[] }) {
               </button>
             )}
           </div>
-          <p className="font-sans text-[12px] sm:text-[12.5px] leading-relaxed text-[#141413]/90 text-left sm:text-justify mt-2.5 pt-2.5 border-t border-dashed border-[#141413]/25">
+          <p className="font-sans text-[12px] sm:text-[12.5px] leading-snug text-[#141413]/90 mt-2 pt-2 border-t border-dashed border-[#141413]/25 line-clamp-3">
             &ldquo;{activeBook.takeaway}&rdquo;
           </p>
         </div>

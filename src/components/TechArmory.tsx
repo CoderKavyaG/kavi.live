@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Crosshair, X } from "lucide-react";
 import { TapeStrip } from "./BoardProps";
-import { RoughBox } from "./RoughPrimitives";
 
 export interface UsedInLink {
   label: string;
@@ -282,16 +281,16 @@ export function TechArmory({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const items: ArmoryWeapon[] =
+  const rawItems: ArmoryWeapon[] =
     autoItems && autoItems.length > 0
       ? autoItems.map((ai) => {
           const base = ARMORY_ITEMS.find((b) => b.id === ai.id);
           return {
             id: ai.id,
             name: ai.name,
-            weapon: ai.codename,
+            weapon: "",
             weaponClass: (ai.weaponClass as ArmoryWeapon["weaponClass"]) || "BACKEND",
-            learnedFrom: ai.learnedAt,
+            learnedFrom: "",
             usedIn: ai.usedIn.map((lbl) => ({
               label: lbl,
               targetType: "zone" as const,
@@ -307,7 +306,10 @@ export function TechArmory({
               ),
           };
         })
-      : ARMORY_ITEMS;
+      : ARMORY_ITEMS.map((w) => ({ ...w, weapon: "", learnedFrom: "" }));
+
+  // Keep grid symmetrical (multiples of 4 on desktop — no dangling orphan slots!)
+  const items = rawItems.length >= 12 ? rawItems.slice(0, Math.floor(rawItems.length / 4) * 4) : rawItems;
 
   const active = items.find((w) => w.id === (selectedId || hoveredId)) || null;
 
@@ -324,21 +326,15 @@ export function TechArmory({
     >
       <TapeStrip rotate={-6} width={68} className="absolute -top-3 left-8 z-20" />
       <TapeStrip rotate={8} width={60} className="absolute -top-3 right-10 z-20" />
-      <RoughBox width={610} height={385} seed={688} stroke="#141413" strokeWidth={2.2} className="absolute inset-0 pointer-events-none" />
 
-      <div className="relative z-10 flex items-baseline justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2">
-          <Crosshair className="w-4 h-4 text-[#dc2626]" />
-          <span className="font-marker text-3xl leading-none text-[#141413]">
-            the armory · weaponry rack
-          </span>
-        </div>
-        <span className="font-mono text-[9px] text-[#141413]/55">
-          tap gear · click project pills to web-pull
+      <div className="relative z-10 flex items-center gap-2 mb-3">
+        <Crosshair className="w-4 h-4 text-[#dc2626]" />
+        <span className="font-marker text-3xl leading-none text-[#141413]">
+          tech stack
         </span>
       </div>
 
-      {/* Pegboard Grid (6×2) */}
+      {/* Symmetrical Pegboard Grid */}
       <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         {items.map((item, idx) => {
           const isOpen = (selectedId || hoveredId) === item.id;
@@ -350,43 +346,38 @@ export function TechArmory({
               onMouseEnter={() => setHoveredId(item.id)}
               onMouseLeave={() => setHoveredId(null)}
               onClick={() => setSelectedId((prev) => (prev === item.id ? null : item.id))}
-              className="relative bg-white/95 border-[1.8px] border-[#141413] p-1.5 pt-3 flex flex-col items-center justify-between min-h-[104px] transition-all duration-200 cursor-pointer"
+              className="relative bg-white/95 border-[1.8px] border-[#141413] p-2 pt-3 flex flex-col items-center justify-center min-h-[86px] transition-all duration-200 cursor-pointer"
               style={{
                 transform: isOpen
                   ? "translateY(-8px) scale(1.07) rotate(0deg)"
-                  : `rotate(${((idx % 3) - 1) * 1.4}deg)`,
+                  : `rotate(${((idx % 3) - 1) * 1.1}deg)`,
                 boxShadow: isOpen ? "5px 8px 0 #141413" : "2px 3px 0 rgba(20,20,19,0.2)",
                 zIndex: isOpen ? 20 : 1,
               }}
             >
               <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-zinc-700 border border-[#141413]" />
               <div className="flex-1 flex items-center justify-center">{item.svg}</div>
-              <div className="w-full text-center mt-1 px-0.5">
-                <div className="font-mono text-[9.5px] font-bold leading-tight" style={{ color: item.accent }}>
-                  {item.name}
-                </div>
-                <div className="font-marker text-[13px] leading-none text-[#141413]/70 mt-0.5">
-                  {item.weapon}
-                </div>
+              <div className="font-mono text-[9.5px] font-bold leading-tight mt-1 text-center" style={{ color: item.accent }}>
+                {item.name}
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* Upgraded RPG Spec Card — Used In (clickable web-pull pills) + Where I Learned It */}
+      {/* Clean Spec Popover — Tech Name + Used In */}
       {active && (
         <div
           data-clickable="true"
-          className="absolute bottom-[calc(100%+14px)] left-4 right-4 sm:left-auto sm:right-6 sm:w-[375px] z-30 bg-[#18181b] text-white border-2 border-[#141413] p-4 shadow-[6px_6px_0_#dc2626] rotate-[0.6deg]"
+          className="absolute bottom-[calc(100%+14px)] left-4 right-4 sm:left-auto sm:right-6 sm:w-[340px] z-30 bg-[#18181b] text-white border-2 border-[#141413] p-4 shadow-[6px_6px_0_#dc2626] rotate-[0.6deg]"
         >
           <div className="flex items-start justify-between gap-2 pb-2 border-b border-white/15">
             <div>
               <div className="font-mono text-[9px] uppercase tracking-widest text-[#fde047]">
-                CLASS: {active.weaponClass}
+                {active.weaponClass}
               </div>
               <div className="font-marker text-2xl leading-tight">
-                {active.name} — <span className="text-rose-400">{active.weapon}</span>
+                {active.name}
               </div>
             </div>
             {selectedId && (
@@ -400,30 +391,24 @@ export function TechArmory({
             )}
           </div>
 
-          <div className="pt-2.5 space-y-2.5 text-xs">
-            <div>
-              <div className="font-mono text-[9px] uppercase text-white/50 mb-1">
-                Used In (click to web-pull):
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {active.usedIn.map((u) => (
-                  <button
-                    key={u.label}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onJump?.(u);
-                    }}
-                    className="px-2 py-0.5 bg-[#fef08a] text-[#141413] font-mono text-[10px] font-bold hover:bg-rose-400 hover:text-white transition"
-                  >
-                    {u.label} →
-                  </button>
-                ))}
-              </div>
+          <div className="pt-2.5 text-xs">
+            <div className="font-mono text-[9px] uppercase text-white/50 mb-1.5">
+              Used In:
             </div>
-            <div className="pt-1 border-t border-white/10">
-              <span className="font-mono text-[9px] uppercase text-white/50 block">Where I Learned It:</span>
-              <span className="text-emerald-300 text-[11px]">{active.learnedFrom}</span>
+            <div className="flex flex-wrap gap-1.5">
+              {active.usedIn.map((u) => (
+                <button
+                  key={u.label}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onJump?.(u);
+                  }}
+                  className="px-2 py-0.5 bg-[#fef08a] text-[#141413] font-mono text-[10px] font-bold hover:bg-rose-400 hover:text-white transition"
+                >
+                  {u.label} →
+                </button>
+              ))}
             </div>
           </div>
         </div>

@@ -494,32 +494,7 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
       });
     });
 
-    // Tether in/coderkavyag badge in Socials straight to the IG/X cluster & Experience LinkedIn posts
-    const liBadge = (liveData.socials || []).find((s: any) => s.kind === "LI_BADGE");
-    if (liBadge) {
-      list.push({
-        id: "social-li-tether",
-        from: "li-badge",
-        to: "ig-reel-3",
-        d: `M ${liBadge.x + 20} ${liBadge.y + 26} C 1495 3600, 1465 3630, 1445 3640`,
-        color: "#0a66c2",
-        seed: 822,
-        width: 1.9,
-        dash: [5, 4],
-        pins: [{ x: liBadge.x + 20, y: liBadge.y + 26 }, { x: 1445, y: 3640 }],
-      });
-      list.push({
-        id: "social-li-to-exp",
-        from: "li-badge",
-        to: "li-gZ9Jr3cf",
-        d: `M ${liBadge.x + 95} ${liBadge.y + 8} C 1680 3260, 1480 3020, 1345 2895`,
-        color: "#0a66c2",
-        seed: 823,
-        width: 1.6,
-        dash: [8, 7],
-        pins: [{ x: liBadge.x + 95, y: liBadge.y + 8 }, { x: 1345, y: 2895 }],
-      });
-    }
+    // (Removed dangling static LinkedIn blue threads so empty space stays completely clean)
 
     // Blog-to-Blog & Blog-to-Project dashed spider-web yarn threads (calmed under heavy scale!)
     const entries = layout.entries;
