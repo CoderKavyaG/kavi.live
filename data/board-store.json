@@ -1010,7 +1010,8 @@
       "color": "#1e3a8a",
       "textColor": "#ffffff",
       "height": 146,
-      "thickness": 30
+      "thickness": 30,
+      "coverUrl": "https://covers.openlibrary.org/b/id/11916707-M.jpg"
     },
     {
       "id": "atomic-habits",
@@ -1022,7 +1023,8 @@
       "color": "#F4DFB6",
       "textColor": "#141413",
       "height": 168,
-      "thickness": 38
+      "thickness": 38,
+      "coverUrl": "https://covers.openlibrary.org/b/id/12539702-M.jpg"
     },
     {
       "id": "subtle-art",
@@ -1034,7 +1036,8 @@
       "color": "#E85D2A",
       "textColor": "#FFFFFF",
       "height": 164,
-      "thickness": 40
+      "thickness": 40,
+      "coverUrl": "https://covers.openlibrary.org/b/id/8231990-M.jpg"
     }
   ],
   "tracks": [

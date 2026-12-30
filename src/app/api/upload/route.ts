@@ -40,20 +40,24 @@ const ALLOWED_EXTENSIONS = new Set([
 function sanitizeFilename(original: string): { safeName: string; ext: string } {
   const base = path.basename(original || "upload").toLowerCase();
   const ext = path.extname(base).toLowerCase();
-  const stem = base
-    .slice(0, base.length - ext.length)
-    .replace(/[^a-z0-9_-]/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 64) || "file";
+  const stem =
+    base
+      .slice(0, base.length - ext.length)
+      .replace(/[^a-z0-9_-]/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 64) || "file";
   return { safeName: `${stem}${ext}`, ext };
 }
 
 /**
  * Admin-protected media upload handler.
- * - If BLOB_READ_WRITE_TOKEN is set -> uploads to Vercel Blob (permanent public URL).
- * - Else if local dev (!isReadOnlyRuntime()) -> writes to public/uploads/.
- * - Else (read-only serverless without Blob token) -> returns clean 503.
+ * - If BLOB_READ_WRITE_TOKEN is set:
+ *   1) Uploads to Vercel Blob with `access: "public"` for Public stores.
+ *   2) If the store is configured as Private, automatically uploads with
+ *      `access: "private"` and returns `/api/blob/<pathname>` proxy URL.
+ * - Else if local dev (!isReadOnlyRuntime()): writes to public/uploads/.
+ * - Else: returns 503.
  */
 export async function POST(req: NextRequest) {
   const blocked = await requireAdmin();
@@ -114,25 +118,45 @@ export async function POST(req: NextRequest) {
     }
 
     const filename = `${Date.now()}-${safeName}`;
+    const buffer = Buffer.from(await file.arrayBuffer());
 
     if (hasBlob) {
-      const blob = await put(`kavi-uploads/${filename}`, file, {
-        access: "public",
-        addRandomSuffix: true,
-        contentType: file.type || undefined,
-      });
-      return NextResponse.json({
-        ok: true,
-        url: blob.url,
-        name: file.name,
-        size: file.size,
-        type: file.type,
-        storage: "vercel-blob",
-      });
+      const blobPath = `kavi-uploads/${filename}`;
+      try {
+        const blob = await put(blobPath, buffer, {
+          access: "public",
+          addRandomSuffix: true,
+          contentType: file.type || undefined,
+        });
+        return NextResponse.json({
+          ok: true,
+          url: blob.url,
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          storage: "vercel-blob-public",
+        });
+      } catch (pubErr) {
+        const msg = pubErr instanceof Error ? pubErr.message : String(pubErr);
+        if (/private/i.test(msg)) {
+          const blob = await put(blobPath, buffer, {
+            access: "private",
+            addRandomSuffix: true,
+            contentType: file.type || undefined,
+          });
+          return NextResponse.json({
+            ok: true,
+            url: `/api/blob/${blob.pathname}`,
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            storage: "vercel-blob-private",
+          });
+        }
+        throw pubErr;
+      }
     }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
     const uploadsDir = path.join(process.cwd(), "public", "uploads");
     if (!fs.existsSync(uploadsDir)) {
       fs.mkdirSync(uploadsDir, { recursive: true });
@@ -147,10 +171,8 @@ export async function POST(req: NextRequest) {
       type: file.type,
       storage: "local",
     });
-  } catch {
-    return NextResponse.json(
-      { error: "Failed to upload file." },
-      { status: 500 }
-    );
+  } catch (err) {
+    const safeMsg = err instanceof Error ? err.message : "Failed to upload file.";
+    return NextResponse.json({ error: safeMsg.slice(0, 220) }, { status: 500 });
   }
 }

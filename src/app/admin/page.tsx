@@ -128,6 +128,8 @@ export default function AdminStudioPage() {
   const [deskSubTab, setDeskSubTab] = useState<"books" | "vinyl">("books");
   const [bookQuery, setBookQuery] = useState("");
   const [bookFetching, setBookFetching] = useState(false);
+  const [songQuery, setSongQuery] = useState("");
+  const [songFetching, setSongFetching] = useState(false);
 
   const loadStore = async () => {
     const res = await fetch("/api/admin/data", { cache: "no-store" });
@@ -352,7 +354,7 @@ export default function AdminStudioPage() {
     { id: "polls", label: `Board & Polls (${(store.polls || []).length})` },
     { id: "desk", label: `Books & Vinyl (${(store.bookshelf || []).length}/${(store.tracks || []).length})` },
     { id: "widgets", label: `Widgets (${store.widgets.length})` },
-    { id: "settings", label: "Settings & Byte" },
+    { id: "settings", label: "Settings" },
     { id: "inbox", label: `Inbox${unread ? ` (${unread})` : ""}` },
   ];
 
@@ -1114,44 +1116,127 @@ export default function AdminStudioPage() {
                     <UploadButton
                       accept="image/*"
                       label="+ Upload Polaroid"
+                      onError={(msg) => flash(`✗ ${msg}`)}
                       onUploaded={(url) => {
-                        const next = [
-                          ...store.polaroids,
-                          {
-                            id: `snap-${Date.now()}`, caption: "new moment", tag: "LIFE", imageSrc: url,
-                            x: 1120 + Math.floor(Math.random() * 420), y: 700 + Math.floor(Math.random() * 320),
-                            w: 245, h: 270, rotate: Math.round((Math.random() - 0.5) * 8),
-                            seed: Math.floor(Math.random() * 900) + 100, tint: "#fcfcfa",
-                          },
-                        ];
-                        setStore({ ...store, polaroids: next });
-                        setSnapIdx(next.length - 1);
+                        setStore((prev: any) => {
+                          const next = [
+                            ...(prev.polaroids || []),
+                            {
+                              id: `snap-${Date.now()}`,
+                              caption: "",
+                              imageSrc: url,
+                              x: 1120 + Math.floor(Math.random() * 420),
+                              y: 700 + Math.floor(Math.random() * 320),
+                              w: 245,
+                              h: 270,
+                              rotate: Math.round((Math.random() - 0.5) * 8),
+                              seed: Math.floor(Math.random() * 900) + 100,
+                              tint: "#fcfcfa",
+                            },
+                          ];
+                          setSnapIdx(next.length - 1);
+                          return { ...prev, polaroids: next };
+                        });
+                        flash("Polaroid added — drag to place & click SAVE ALL CHANGES!");
                       }}
                     />
                   </div>
-                  <div className="relative h-[380px] border border-dashed border-[#9333ea]/50 excalidraw-board overflow-hidden">
+                  <div className="font-mono text-[9.5px] text-[#141413]/55">
+                    drag any polaroid to place it · drag the purple ↻ handle to rotate
+                  </div>
+                  <div
+                    id="lifeboard-drag-stage"
+                    className="relative h-[380px] border border-dashed border-[#9333ea]/50 excalidraw-board overflow-hidden select-none"
+                  >
                     {store.polaroids.map((snap: any, i: number) => (
-                      <button
+                      <div
                         key={snap.id}
-                        onClick={() => setSnapIdx(i)}
-                        className={`absolute bg-white p-1.5 pb-6 border-2 transition ${i === snapIdx ? "border-[#9333ea] z-20 scale-105" : "border-[#141413]/70"}`}
+                        role="button"
+                        tabIndex={0}
+                        onPointerDown={(e) => {
+                          if ((e.target as HTMLElement).dataset.rotateHandle === "1") return;
+                          e.preventDefault();
+                          setSnapIdx(i);
+                          const stage = document.getElementById("lifeboard-drag-stage");
+                          if (!stage) return;
+                          const rect = stage.getBoundingClientRect();
+                          const startClientX = e.clientX;
+                          const startClientY = e.clientY;
+                          const startX = Number(snap.x) || 1040;
+                          const startY = Number(snap.y) || 740;
+                          const onMove = (ev: PointerEvent) => {
+                            const dxPx = ev.clientX - startClientX;
+                            const dyPx = ev.clientY - startClientY;
+                            const nx = Math.round(Math.max(860, Math.min(1820, startX + (dxPx / rect.width) * 1000)));
+                            const ny = Math.round(Math.max(600, Math.min(1320, startY + (dyPx / rect.height) * 760)));
+                            setStore((prev: any) => {
+                              const next = [...prev.polaroids];
+                              if (next[i]) next[i] = { ...next[i], x: nx, y: ny };
+                              return { ...prev, polaroids: next };
+                            });
+                          };
+                          const onUp = () => {
+                            window.removeEventListener("pointermove", onMove);
+                            window.removeEventListener("pointerup", onUp);
+                          };
+                          window.addEventListener("pointermove", onMove);
+                          window.addEventListener("pointerup", onUp);
+                        }}
+                        className={`absolute bg-white p-1.5 pb-6 border-2 cursor-grab active:cursor-grabbing ${i === snapIdx ? "border-[#9333ea] z-20 shadow-[4px_6px_0_rgba(147,51,234,0.3)]" : "border-[#141413]/70"}`}
                         style={{
                           left: `${Math.max(2, Math.min(72, ((snap.x - 860) / 1000) * 100))}%`,
                           top: `${Math.max(2, Math.min(68, ((snap.y - 600) / 760) * 100))}%`,
                           width: `${Math.max(16, (snap.w / 1000) * 100)}%`,
                           height: `${Math.max(26, (snap.h / 760) * 100)}%`,
                           transform: `rotate(${snap.rotate}deg)`,
+                          touchAction: "none",
                         }}
                       >
+                        {i === snapIdx && (
+                          <div
+                            data-rotate-handle="1"
+                            title="Drag to rotate"
+                            onPointerDown={(e) => {
+                              e.stopPropagation();
+                              e.preventDefault();
+                              const card = e.currentTarget.parentElement;
+                              if (!card) return;
+                              const rect = card.getBoundingClientRect();
+                              const cx = rect.left + rect.width / 2;
+                              const cy = rect.top + rect.height / 2;
+                              const startAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
+                              const startRot = Number(snap.rotate) || 0;
+                              const onMove = (ev: PointerEvent) => {
+                                const curAngle = Math.atan2(ev.clientY - cy, ev.clientX - cx);
+                                const deltaDeg = ((curAngle - startAngle) * 180) / Math.PI;
+                                const nextRot = Math.round((startRot + deltaDeg) * 10) / 10;
+                                setStore((prev: any) => {
+                                  const next = [...prev.polaroids];
+                                  if (next[i]) next[i] = { ...next[i], rotate: nextRot };
+                                  return { ...prev, polaroids: next };
+                                });
+                              };
+                              const onUp = () => {
+                                window.removeEventListener("pointermove", onMove);
+                                window.removeEventListener("pointerup", onUp);
+                              };
+                              window.addEventListener("pointermove", onMove);
+                              window.addEventListener("pointerup", onUp);
+                            }}
+                            className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-[#9333ea] text-white border-2 border-white shadow flex items-center justify-center font-mono text-xs cursor-ew-resize z-30"
+                          >
+                            ↻
+                          </div>
+                        )}
                         {snap.imageSrc ? (
-                          <img src={snap.imageSrc} alt="" className="w-full h-full object-cover" />
+                          <img src={snap.imageSrc} alt="" draggable={false} className="w-full h-full object-cover pointer-events-none" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: snap.tint }}>
                             <ImageIcon className="w-4 h-4 opacity-30" />
                           </div>
                         )}
-                        <div className="font-marker text-[11px] truncate leading-none pt-1">{snap.caption}</div>
-                      </button>
+                        <div className="font-marker text-[11px] truncate leading-none pt-1 pointer-events-none">{snap.caption}</div>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -1162,7 +1247,7 @@ export default function AdminStudioPage() {
                       <span className="font-marker text-2xl">Edit Photo</span>
                       <button onClick={() => { setStore({ ...store, polaroids: store.polaroids.filter((_: any, i: number) => i !== snapIdx) }); setSnapIdx(0); }} className="text-[#dc2626] font-mono text-[10px] underline">Remove</button>
                     </div>
-                    <input value={activeSnap.caption} onChange={(e) => { const l = [...store.polaroids]; l[snapIdx] = { ...activeSnap, caption: e.target.value }; setStore({ ...store, polaroids: l }); }} placeholder="Handwritten caption" className="w-full px-3 py-2 border border-[#141413] text-xs" />
+                    <input value={activeSnap.caption} onChange={(e) => { const l = [...store.polaroids]; l[snapIdx] = { ...activeSnap, caption: e.target.value }; setStore({ ...store, polaroids: l }); }} placeholder="Handwritten caption (optional)" className="w-full px-3 py-2 border border-[#141413] text-xs" />
                     <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
                       {[
                         { label: "Small", w: 185, h: 210 },
@@ -1182,14 +1267,9 @@ export default function AdminStudioPage() {
                         </button>
                       ))}
                     </div>
-                    <div className="grid grid-cols-3 gap-2 font-mono text-[10px]">
-                      {(["x", "y", "rotate"] as const).map((k) => (
-                        <label key={k} className="min-w-0">
-                          <span className="uppercase">{k}</span>
-                          <input type="number" value={activeSnap[k]} onChange={(e) => { const l = [...store.polaroids]; l[snapIdx] = { ...activeSnap, [k]: Number(e.target.value) }; setStore({ ...store, polaroids: l }); }} className="w-full px-2 py-1 border border-[#141413]" />
-                        </label>
-                      ))}
-                    </div>
+                    <p className="font-mono text-[10px] text-[#141413]/55">
+                      Drag directly on the preview canvas to move, or drag the purple ↻ handle to rotate.
+                    </p>
                   </div>
                 )}
               </div>
@@ -1445,16 +1525,18 @@ export default function AdminStudioPage() {
                                 <button onClick={() => setStore({ ...store, bookshelf: books.filter((_: any, idx: number) => idx !== i) })} className="px-2 py-1 border border-[#dc2626] text-[#dc2626] font-mono text-[10px]">Del</button>
                               </div>
                             </div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {SPINE_COLORS.map((hex) => (
-                                <button
-                                  key={hex}
-                                  onClick={() => { const l = [...books]; l[i] = { ...bk, color: hex, textColor: hex === "#fef08a" ? "#141413" : "#ffffff" }; setStore({ ...store, bookshelf: l }); }}
-                                  className={`w-5 h-5 rounded-sm border ${bk.color === hex ? "border-2 border-[#141413] scale-110" : "border-[#141413]/30"}`}
-                                  style={{ backgroundColor: hex }}
-                                />
-                              ))}
-                            </div>
+                            {!bk.coverUrl && (
+                              <div className="flex flex-wrap gap-1.5">
+                                {SPINE_COLORS.map((hex) => (
+                                  <button
+                                    key={hex}
+                                    onClick={() => { const l = [...books]; l[i] = { ...bk, color: hex, textColor: hex === "#fef08a" ? "#141413" : "#ffffff" }; setStore({ ...store, bookshelf: l }); }}
+                                    className={`w-5 h-5 rounded-sm border ${bk.color === hex ? "border-2 border-[#141413] scale-110" : "border-[#141413]/30"}`}
+                                    style={{ backgroundColor: hex }}
+                                  />
+                                ))}
+                              </div>
+                            )}
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                               <input value={bk.author} onChange={(e) => { const l = [...books]; l[i] = { ...bk, author: e.target.value }; setStore({ ...store, bookshelf: l }); }} placeholder="Author" className="px-2 py-1 border border-[#141413]/60 bg-white font-mono text-[10px]" />
                               <input value={bk.category} onChange={(e) => { const l = [...books]; l[i] = { ...bk, category: e.target.value }; setStore({ ...store, bookshelf: l }); }} placeholder="Category" className="px-2 py-1 border border-[#141413]/60 bg-white font-mono text-[10px]" />
@@ -1508,6 +1590,58 @@ export default function AdminStudioPage() {
                         <Plus className="w-3.5 h-3.5" /> Add Track
                       </button>
                     </div>
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const q = songQuery.trim();
+                        if (!q) return;
+                        setSongFetching(true);
+                        try {
+                          const r = await fetch(`/api/song-lookup?q=${encodeURIComponent(q)}`);
+                          const j = await r.json();
+                          if (r.ok && j.ok && j.track) {
+                            setStore((prev: any) => ({
+                              ...prev,
+                              tracks: [
+                                ...(prev.tracks || []),
+                                {
+                                  id: `trk-${Date.now()}`,
+                                  title: j.track.title,
+                                  artist: j.track.artist,
+                                  durationSec: j.track.durationSec || 30,
+                                  labelColor: "#dc2626",
+                                  audioUrl: j.track.audioUrl || "",
+                                  coverArt: j.track.coverArt || "",
+                                },
+                              ],
+                            }));
+                            setSongQuery("");
+                            flash(`Fetched "${j.track.title}" with real album art — click SAVE ALL CHANGES!`);
+                          } else {
+                            flash(`✗ ${j?.error || "Song not found."}`);
+                          }
+                        } catch {
+                          flash("✗ Network error fetching song.");
+                        } finally {
+                          setSongFetching(false);
+                        }
+                      }}
+                      className="flex flex-wrap gap-2 p-2.5 bg-[#fef2f2] border border-[#dc2626]/40"
+                    >
+                      <input
+                        value={songQuery}
+                        onChange={(e) => setSongQuery(e.target.value)}
+                        placeholder="Type a song name + artist (e.g. Nanchaku Seedhe Maut)..."
+                        className="flex-1 min-w-[200px] px-2.5 py-1.5 border border-[#141413] bg-white font-mono text-xs"
+                      />
+                      <button
+                        type="submit"
+                        disabled={songFetching}
+                        className="px-3.5 py-1.5 bg-[#dc2626] text-white font-mono text-xs font-bold hover:opacity-90 disabled:opacity-50"
+                      >
+                        {songFetching ? "Fetching..." : "Auto-Fetch & Add"}
+                      </button>
+                    </form>
                     <div className="space-y-3">
                       {tracks.map((t: any, i: number) => (
                         <div key={t.id} className="p-3.5 border-2 border-[#141413]/35 bg-[#fafafa] space-y-2 text-xs">
@@ -1924,25 +2058,6 @@ export default function AdminStudioPage() {
                 <label className="font-mono text-[10px] uppercase text-[#141413]/55">Blank-Day Tooltip</label>
                 <input value={store.siteSettings?.githubBlankTooltip || ""} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), githubBlankTooltip: e.target.value } })} placeholder="0 public commits — brainstorming" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
               </div>
-            </div>
-
-            <div className="bg-white border-2 border-[#141413] p-5 space-y-3">
-              <div className="font-marker text-2xl">Byte Mascot &amp; Ambient Breadcrumbs</div>
-              <input value={store.siteSettings?.byteGreeting || ""} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), byteGreeting: e.target.value } })} placeholder="Byte greeting" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
-              <input value={(store.siteSettings?.byteQuickPrompts || []).join(", ")} onChange={(e) => setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), byteQuickPrompts: e.target.value.split(",").map((s: string) => s.trim()).filter(Boolean) } })} placeholder="Quick prompts (comma separated)" className="w-full px-3 py-1.5 border border-[#141413] font-mono text-xs" />
-              <div className="font-mono text-[10px] uppercase text-[#141413]/55 pt-1">Ambient Breadcrumbs (one per line)</div>
-              <textarea
-                rows={5}
-                value={(store.siteSettings?.breadcrumbs || []).map((b: any) => `${b.text}|${b.x}|${b.y}|${b.rotate || 0}`).join("\n")}
-                onChange={(e) => {
-                  const rows = e.target.value.split("\n").map((line) => {
-                    const [text, x, y, rotate] = line.split("|");
-                    return { text: (text || "").trim(), x: Number(x) || 3200, y: Number(y) || 2400, rotate: Number(rotate) || 0 };
-                  }).filter((b) => b.text);
-                  setStore({ ...store, siteSettings: { ...(store.siteSettings || {}), breadcrumbs: rows } });
-                }}
-                className="w-full px-3 py-2 border border-[#141413] font-mono text-[11px]"
-              />
             </div>
           </section>
         )}
