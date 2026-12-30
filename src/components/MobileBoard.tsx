@@ -318,11 +318,11 @@ export function MobileBoard({
     },
   ];
 
-  // Compact 3-stone strip prioritizing real notes like cli-brief
-  const featuredStones = [
+  // Show ALL published graves — prioritize real notes like cli-brief first
+  const allStones = [
     ...graveyard.filter((g) => g.id.includes("cli-brief")),
     ...graveyard.filter((g) => !g.id.includes("cli-brief")),
-  ].slice(0, 3);
+  ];
 
   return (
     <div
@@ -698,34 +698,68 @@ export function MobileBoard({
           </div>
         </section>
 
-        {/* ── 5. COMPACT 3-STONE GRAVEYARD ── */}
+        {/* ── 5. SPOOKY MOBILE GRAVEYARD (ALL PUBLISHED STONES) ── */}
         <section id="m-rip" className="relative space-y-2">
-          <SpineHeader title="graveyard ⤵" color="#64748b" pulsed={pulseId === "m-rip"} />
+          <div className="flex items-baseline justify-between gap-2">
+            <SpineHeader title="graveyard ⤵" color="#64748b" pulsed={pulseId === "m-rip"} />
+            <span className="font-mono text-[9.5px] opacity-60" style={{ color: muted }}>
+              {allStones.length} stones
+            </span>
+          </div>
           <div
-            className="relative -ml-9 -mr-4 pl-9 pr-4 pt-9 pb-5 overflow-hidden"
+            className="relative -ml-9 -mr-4 pl-9 pr-4 pt-12 pb-6 overflow-hidden"
             style={{
               background: darkMode
-                ? "radial-gradient(ellipse 92% 88% at 50% 62%, #111726 0%, rgba(18,20,24,0.4) 68%, transparent 100%)"
-                : "radial-gradient(ellipse 92% 88% at 50% 62%, rgba(148,163,184,0.28) 0%, rgba(203,213,225,0.14) 64%, transparent 100%)",
+                ? "radial-gradient(ellipse 96% 90% at 50% 60%, #0f1523 0%, rgba(16,19,27,0.72) 60%, transparent 100%)"
+                : "radial-gradient(ellipse 96% 90% at 50% 60%, rgba(100,116,139,0.28) 0%, rgba(148,163,184,0.14) 64%, transparent 100%)",
               maskImage:
-                "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%), linear-gradient(to top, transparent 0%, black 18%, black 100%)",
+                "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%), linear-gradient(to top, transparent 0%, black 14%, black 100%)",
               WebkitMaskImage:
-                "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%), linear-gradient(to top, transparent 0%, black 18%, black 100%)",
+                "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%), linear-gradient(to top, transparent 0%, black 14%, black 100%)",
               maskComposite: "intersect",
               WebkitMaskComposite: "source-in",
             }}
           >
-            <svg width="28" height="28" viewBox="0 0 36 36" className="pointer-events-none absolute top-2 right-8 opacity-85" aria-hidden="true">
-              <path d="M24 5 A13 13 0 1 0 29 26 A10 10 0 1 1 24 5 Z" fill={darkMode ? "#fef08a" : "rgba(34,37,44,0.22)"} />
+            {/* Glowing crescent moon */}
+            <svg width="38" height="38" viewBox="0 0 36 36" className="pointer-events-none absolute top-2 right-6 opacity-90" aria-hidden="true">
+              {darkMode && <circle cx="18" cy="18" r="16" fill="rgba(254,240,138,0.14)" />}
+              <path d="M24 5 A13 13 0 1 0 29 26 A10 10 0 1 1 24 5 Z" fill={darkMode ? "#fef08a" : "rgba(34,37,44,0.32)"} />
             </svg>
-            <svg width="22" height="11" viewBox="0 0 24 12" className="pointer-events-none absolute top-4 left-24 opacity-60" aria-hidden="true">
+            {/* Drifting bats */}
+            <svg width="24" height="12" viewBox="0 0 24 12" className="pointer-events-none absolute top-4 left-24 opacity-70 animate-pulse" aria-hidden="true">
               <path d="M1 7 Q6 1 12 6 Q18 1 23 7 Q18 5 12 8 Q6 5 1 7 Z" fill={darkMode ? "#e8e6e1" : "#22252c"} />
             </svg>
-            <div className="relative z-10 flex gap-3 items-end justify-start pb-1">
-              {featuredStones.map((g, idx) => (
+            <svg width="16" height="9" viewBox="0 0 24 12" className="pointer-events-none absolute top-8 right-24 opacity-50" aria-hidden="true">
+              <path d="M1 7 Q6 1 12 6 Q18 1 23 7 Q18 5 12 8 Q6 5 1 7 Z" fill={darkMode ? "#e8e6e1" : "#22252c"} />
+            </svg>
+            {/* Gnarled bare tree + swaying amber lantern */}
+            <svg width="86" height="120" viewBox="0 0 86 120" className="pointer-events-none absolute -left-1 top-3 opacity-85" aria-hidden="true">
+              <path d="M18 118 Q22 82 26 56 Q28 40 16 24 M26 56 Q44 46 62 34 M23 72 Q40 66 52 54 M25 46 Q30 30 42 18" stroke={darkMode ? "#090b10" : "#1f2229"} strokeWidth="5" fill="none" strokeLinecap="round" />
+              <line x1="56" y1="38" x2="56" y2="54" stroke={darkMode ? "#cbd5e1" : "#334155"} strokeWidth="1.2" />
+              {darkMode && <circle cx="56" cy="59" r="14" fill="rgba(251,191,36,0.22)" />}
+              <rect x="51" y="54" width="10" height="12" rx="2" fill={darkMode ? "#fbbf24" : "#f59e0b"} stroke="#141413" strokeWidth="1.2" />
+            </svg>
+            {/* Faint drifting ground mist */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-14"
+              style={{
+                background: darkMode
+                  ? "linear-gradient(to top, rgba(148,163,184,0.16), transparent)"
+                  : "linear-gradient(to top, rgba(100,116,139,0.20), transparent)",
+              }}
+            />
+            <div className="relative z-10 text-center font-marker text-sm opacity-65 mb-2" style={{ color: darkMode ? "#cbd5e1" : "#334155" }}>
+              here lie ideas i killed, paused &amp; learned from
+            </div>
+            {/* Staggered 2-column eerie cemetery holding EVERY published stone */}
+            <div className="relative z-10 grid grid-cols-2 gap-x-3 gap-y-5 justify-items-center items-end pb-2">
+              {allStones.map((g, idx) => (
                 <button
                   key={g.id}
                   type="button"
+                  style={{ transform: `rotate(${idx % 2 === 0 ? -3 : 2.5}deg) translateY(${idx % 3 === 1 ? -6 : 0}px)` }}
+                  className="transition-transform active:scale-95"
                   onClick={(e) =>
                     shootTo(e.currentTarget, { x: window.innerWidth * 0.5, y: window.innerHeight * 0.45 }, "#64748b", () => {
                       if (hasJourneyNotes(g)) setActiveAutopsy(g);

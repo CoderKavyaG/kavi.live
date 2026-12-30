@@ -84,9 +84,7 @@ import {
   Heart,
   Linkedin,
   Mail,
-  Moon,
   Play,
-  Sun,
 } from "lucide-react";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -845,7 +843,10 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
       window.removeEventListener("blur", resetDrag);
       window.removeEventListener("pointerup", resetDrag);
       window.removeEventListener("pointercancel", resetDrag);
-      if (cam.current.rafId) cancelAnimationFrame(cam.current.rafId);
+      if (cam.current.rafId) {
+        cancelAnimationFrame(cam.current.rafId);
+        cam.current.rafId = 0;
+      }
     };
   }, [applyTransform, cullVideos, fitHeroCamera, webPullTo, webPullZone]);
 
@@ -886,7 +887,9 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
     c.vy = 0;
     c.lastX = e.clientX;
     c.lastY = e.clientY;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {}
     ensureLoop();
   };
 
@@ -1018,22 +1021,6 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
           type="button"
           data-clickable="true"
           suppressHydrationWarning
-          onClick={toggleTheme}
-          title={darkMode ? "Flip lights ON (Light Mode)" : "Flip lights OFF (Dark Mode)"}
-          aria-label="Toggle dark mode"
-          style={{
-            backgroundColor: darkMode ? "#1f2229" : "#fffef9",
-            color: darkMode ? "#f2efe9" : "#141413",
-            borderColor: darkMode ? "rgba(242,239,233,0.42)" : "rgba(20,20,19,0.45)",
-          }}
-          className="px-2 py-1 border font-mono text-[10px] inline-flex items-center gap-1 shrink-0 shadow-sm hover:opacity-90"
-        >
-          {darkMode ? <Sun className="w-3.5 h-3.5 text-[#fde047]" /> : <Moon className="w-3.5 h-3.5" />}
-        </button>
-        <button
-          type="button"
-          data-clickable="true"
-          suppressHydrationWarning
           onClick={() => {
             if (zoomedOut) {
               webPullZone("center");
@@ -1085,10 +1072,10 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
           <div className="absolute pointer-events-none" style={{ left: 760, top: 1850 }}>
             <CornerSpiderWeb />
           </div>
-          <div className="absolute font-marker text-xl text-[#141413]/35 line-through -rotate-6 pointer-events-none" style={{ left: 2020, top: 1580 }}>
+          <div className="absolute font-marker text-xl text-[var(--ink)] opacity-35 line-through -rotate-6 pointer-events-none" style={{ left: 2020, top: 1580 }}>
             rewrite in rust
           </div>
-          <div className="absolute font-marker text-xl text-[#141413]/35 line-through rotate-3 pointer-events-none" style={{ left: 3680, top: 2820 }}>
+          <div className="absolute font-marker text-xl text-[var(--ink)] opacity-35 line-through rotate-3 pointer-events-none" style={{ left: 3680, top: 2820 }}>
             dark mode? nah
           </div>
           <div className="absolute font-marker text-2xl text-[var(--ink)] opacity-25 line-through -rotate-3 pointer-events-none" style={{ left: 2880, top: 2690 }}>
@@ -1558,22 +1545,39 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
             return (
               <div
                 data-clickable="true"
-                className="absolute z-30 flex items-center gap-1 bg-white border border-[#141413] px-2 py-1 shadow-[3px_3px_0_#141413] -rotate-1"
-                style={{ left: minX, top: Math.max(80, Math.min(minY, bandMinY) - 72) }}
+                className="absolute z-30 flex items-center gap-1 border px-2 py-1 shadow-[3px_3px_0_var(--shadow)] -rotate-1"
+                style={{
+                  left: minX,
+                  top: Math.max(80, Math.min(minY, bandMinY) - 72),
+                  backgroundColor: darkMode ? "#1f2229" : "#fffef9",
+                  borderColor: darkMode ? "rgba(242,239,233,0.45)" : "#141413",
+                  color: darkMode ? "#f2efe9" : "#141413",
+                }}
               >
                 <TapeStrip rotate={-5} width={44} className="absolute -top-2.5 left-1/2 -translate-x-1/2" />
-                {(["all", "read", "watch"] as const).map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => setStoryFilter(f)}
-                    className={`px-2 py-0.5 font-mono text-[10px] font-bold transition ${
-                      storyFilter === f ? "bg-[#141413] text-white" : "hover:bg-[#fef9c3]"
-                    }`}
-                  >
-                    {f}
-                  </button>
-                ))}
+                {(["all", "read", "watch"] as const).map((f) => {
+                  const active = storyFilter === f;
+                  return (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setStoryFilter(f)}
+                      style={{
+                        backgroundColor: active
+                          ? darkMode ? "#f2efe9" : "#141413"
+                          : "transparent",
+                        color: active
+                          ? darkMode ? "#141413" : "#ffffff"
+                          : darkMode ? "#f2efe9" : "#141413",
+                      }}
+                      className={`px-2 py-0.5 font-mono text-[10px] font-bold transition ${
+                        active ? "" : darkMode ? "hover:bg-white/15" : "hover:bg-[#fef9c3]"
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  );
+                })}
               </div>
             );
           })()}
@@ -1635,7 +1639,14 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
                     {/* Punched spiral-notebook holes along left edge */}
                     <div className="pointer-events-none absolute left-2 top-4 bottom-4 flex flex-col justify-between">
                       {[0, 1, 2, 3, 4].map((h) => (
-                        <span key={h} className="w-2.5 h-2.5 rounded-full bg-[#fcfcfa] border border-[#141413]/40" />
+                        <span
+                          key={h}
+                          className="w-2.5 h-2.5 rounded-full border"
+                          style={{
+                            backgroundColor: darkMode ? "#14161b" : "#fcfcfa",
+                            borderColor: darkMode ? "rgba(242,239,233,0.38)" : "rgba(20,20,19,0.4)",
+                          }}
+                        />
                       ))}
                     </div>
                   </>
@@ -1693,14 +1704,14 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
                       <div className="font-mono text-[10px] font-bold text-[#ea580c]">
                         ESSAY · {en.date}
                       </div>
-                      <div className="font-marker text-2xl sm:text-3xl leading-tight">{en.title}</div>
-                      <p className="font-mono text-[10px] text-[#141413]/60 line-clamp-2">{en.excerpt}</p>
+                      <div className="font-marker text-2xl sm:text-3xl leading-tight text-[var(--ink)]">{en.title}</div>
+                      <p className="font-mono text-[10px] text-[var(--ink)] opacity-70 line-clamp-2">{en.excerpt}</p>
                     </div>
                     <div className="relative z-10 flex items-center justify-between font-mono text-[10px] text-[#dc2626]">
                       <span className="inline-flex items-center gap-1">
                         <Heart className="w-3 h-3" /> {en.initialLikes}
                       </span>
-                      <span className="text-[#141413]">read →</span>
+                      <span className="text-[var(--ink)] font-semibold">read →</span>
                     </div>
                   </>
                 )}
@@ -2032,7 +2043,7 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
         </div>
       </div>
 
-      <a href="/admin" className="fixed bottom-4 right-4 z-30 font-mono text-[9px] text-[#141413]/25 hover:text-[#141413]/75 transition">
+      <a href="/admin" className="fixed bottom-4 right-4 z-30 font-mono text-[9px] text-[var(--ink)] opacity-30 hover:opacity-100 transition">
         admin
       </a>
 
