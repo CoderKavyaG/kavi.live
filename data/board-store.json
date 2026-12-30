@@ -1,0 +1,1535 @@
+{
+  "profile": {
+    "name": "Kavya Goel",
+    "introNote": "hey, i'm kavya (kavi). product engineer by day, exploring internet rabbit holes by night.",
+    "avatarSrc": "/uploads/1798447400783-147709304.jpg",
+    "email": "codecraftkavya@gmail.com",
+    "resumeUrl": "https://drive.google.com/file/d/1oa35gmCCoMQSjVRHC0WQbl1vRKcCG5dd/view?usp=drive_link",
+    "github": "https://github.com/CoderKavyaG",
+    "linkedin": "https://www.linkedin.com/in/coderkavyag/",
+    "x": "https://x.com/goelsahhab",
+    "statusTag": "open for collaboration & learning together",
+    "confessionText": "don't click this sticky note.",
+    "seoTitle": "kavi",
+    "seoDescription": "Interactive engineering whiteboard of Kavya Goel."
+  },
+  "projects": [
+    {
+      "id": "wakeup",
+      "title": "Wakeup",
+      "scribbleNote": "solving fragmented developer workflows",
+      "markerColor": "#dc2626",
+      "status": "WAITLIST",
+      "x": 4520,
+      "y": 1260,
+      "w": 585,
+      "h": 350,
+      "rotate": -3.4,
+      "seed": 201,
+      "url": "https://wakeup.kavi.live",
+      "github": "https://github.com/CoderKavyaG/wakeup",
+      "videoSrc": "/uploads/1798447921492-j3xz_wwb4165gmjy.mp4",
+      "metric": "WAITLIST OPEN",
+      "summary": "Developer OS unifying Projects OS, Control Room & local Machine Control over WebSockets + Ed25519 pairing.",
+      "notes": [
+        "6 local machine controls via Node host daemon + Next.js proxy",
+        "AES-256-GCM + PBKDF2-SHA256 (100k iterations) credential encryption",
+        "Parallelized bootstrap + live WebSocket CPU/RAM telemetry"
+      ],
+      "stack": [
+        "Next.js 16",
+        "React 19",
+        "TypeScript",
+        "Zustand",
+        "Node.js",
+        "WebSockets",
+        "Prisma",
+        "PostgreSQL",
+        "Redis"
+      ],
+      "architecture": "Developers work across too many disconnected tools. Projects live in GitHub, tasks in notes, documentation in browsers and development environments in terminals. I experienced this context switching myself and often spent more time figuring out where I left off than actually building.\n\nI wanted to explore a better approach: \n\none workspace that brings a developer's projects, workflows and working context together.That idea became Wakeup.",
+      "hardestBug": "Wakeup is a Developer OS built around Projects OS, Control Room and Machine Control. It brings project organisation and development workflows into one workspace, with the longer-term goal of connecting the browser experience to local development machines.\n\nA core product decision was to keep AI optional. Wakeup supports deterministic workflows and a BYOK approach, so developers aren't forced to depend on an AI provider just to use their workspace.",
+      "tradeoffs": "Built with Next.js 16, Prisma 7, Neon PostgreSQL, NextAuth v5, Zustand and Tailwind. Its architecture separates the application layer, persistent data and authenticated server-side operations.\n\nOne of the more interesting engineering challenges is Machine Control: connecting a web workspace to local machines using Tauri, a Node.js SEA sidecar, a WebSocket gateway and Ed25519-based pairing. The focus is on controlled machine access, explicit trust and keeping core workflows independent of external AI services.\n\nto know more , contact at kavi.live .",
+      "screenshotSrc": "/media/projects/wakeup.png",
+      "tapeLabel": "WAKEUP",
+      "metricBadge": "100+ waitlist",
+      "relatedBlogId": "my-relation-ai"
+    },
+    {
+      "id": "dakhbar",
+      "title": "Dakhbar",
+      "tapeLabel": "DAKHBAR · v2",
+      "scribbleNote": "learning from mistakes of dailydev",
+      "markerColor": "#ea580c",
+      "status": "UNDER CONSTRUCTION",
+      "x": 5490,
+      "y": 1460,
+      "w": 455,
+      "h": 275,
+      "rotate": 4.1,
+      "seed": 202,
+      "url": "https://dakhbar.vercel.app/",
+      "github": "https://github.com/CoderKavyaG/Dakhbar",
+      "screenshotSrc": "/media/projects/dakhbar.png",
+      "metric": "v2 · pgvector+RRF",
+      "summary": "Under construction v2 of TheDailyDev — evidence-led developer intelligence clustering HN, GitHub Releases, Dev.to & RSS.",
+      "notes": [
+        "12.4K+ docs clustered into 8.1K+ stories across 4 live sources",
+        "384-dim pgvector + FTS + trigram Reciprocal Rank Fusion",
+        "Developer Pulse tracking 48 entities (53 days of snapshots)"
+      ],
+      "stack": [
+        "Next.js 15",
+        "TypeScript",
+        "PostgreSQL",
+        "pgvector",
+        "Redis",
+        "BullMQ",
+        "Prisma",
+        "Stripe"
+      ],
+      "architecture": "BullMQ/Redis ingestion queues feed 4 developer sources into PostgreSQL with 384-dim pgvector embeddings, queried via Reciprocal Rank Fusion combining FTS, trigram matching, and vector similarity.",
+      "hardestBug": "Preventing duplicate story explosions across overlapping news sources while keeping Q&A citations strictly grounded to stored cluster documents.",
+      "tradeoffs": "Keeping vectors, full-text indexes, and relational snapshots inside Postgres trades peak specialized vector throughput for transactional consistency.",
+      "metricBadge": "v2 · pgvector + RRF",
+      "relatedGraveyardId": "rip-thedailydev-v1"
+    },
+    {
+      "id": "syncspace",
+      "title": "SyncSpace",
+      "tapeLabel": "SYNCSPACE",
+      "scribbleNote": "trying my own notion with local first approach",
+      "markerColor": "#16a34a",
+      "status": "BUILDING",
+      "x": 5380,
+      "y": 2260,
+      "w": 430,
+      "h": 260,
+      "rotate": -2.2,
+      "seed": 203,
+      "url": "https://sync-space-mu.vercel.app",
+      "github": "https://github.com/CoderKavyaG/SyncSpace",
+      "screenshotSrc": "/media/projects/syncspace.png",
+      "metric": "<5ms IDB Writes",
+      "summary": "Local-first real-time collaborative workspace with Yjs CRDTs, binary WebSockets, and 4 persistence layers.",
+      "notes": [
+        "0ms keystroke latency via local ProseMirror / Tiptap transactions",
+        "IndexedDB writes <5ms and CRDT merge at 0.358ms",
+        "Binary WebSocket sync protocol with reconnect & RBAC"
+      ],
+      "stack": [
+        "Yjs",
+        "Tiptap",
+        "ProseMirror",
+        "IndexedDB",
+        "WebSockets",
+        "Node.js",
+        "PostgreSQL",
+        "Prisma"
+      ],
+      "architecture": "Four persistence tiers: in-memory Yjs CRDT state, IndexedDB for offline durability under 5ms, binary WebSocket rooms for real-time presence and delta sync, and PostgreSQL snapshots for recovery and RBAC.",
+      "hardestBug": "Reconciling offline edits cleanly after long reconnects without flashing stale cursor presence which is solved with binary WS frames and Yjs state vectors.",
+      "tradeoffs": "CRDTs guarantee conflict-free offline collaboration at the cost of extra metadata overhead in memory and periodic snapshot compaction and got very different approach than notion and have also risk of not being adapted by buisness authorities as it always carry privacy concerns as here data gets saved in local side . ",
+      "metricBadge": "0.358ms CRDT",
+      "relatedBlogId": "browser-working"
+    },
+    {
+      "id": "drift",
+      "title": "Drift-Chat",
+      "tapeLabel": "DRIFT-CHAT",
+      "scribbleNote": "anonymous P2P WebRTC",
+      "markerColor": "#2563eb",
+      "status": "LIVE",
+      "x": 4620,
+      "y": 2440,
+      "w": 390,
+      "h": 235,
+      "rotate": 3.6,
+      "seed": 204,
+      "url": "https://drift-chat.vercel.app/",
+      "github": "https://github.com/CoderKavyaG/Drift-Chat",
+      "screenshotSrc": "/media/projects/drift.png",
+      "metric": "STUN / TURN",
+      "summary": "Anonymous real-time text, voice & video chat using WebRTC with private rooms — no login required.",
+      "notes": [
+        "Direct P2P audio/video streams via WebRTC",
+        "Custom WebSocket signaling & anonymous matchmaking",
+        "Private room generation + STUN/TURN NAT traversal"
+      ],
+      "stack": [
+        "JavaScript",
+        "WebRTC",
+        "WebSockets",
+        "Node.js",
+        "React"
+      ],
+      "architecture": "Lightweight WebSocket signaling server for anonymous matchmaking and private rooms paired with direct peer-to-peer WebRTC media streams using STUN/TURN servers.",
+      "hardestBug": "ICE candidate race conditions when peers joined simultaneously on mobile networks — solved by queuing early candidates until remote description setup completed.",
+      "tradeoffs": "Pure P2P gives ultra-low latency and near-zero media bandwidth cost, though large group calls would eventually require an SFU. And Exhausting limits of free lands really limit us to work properly over this project as limit get exhausted every fast on connection limits for video non latency connection . ",
+      "metricBadge": "P2P WebRTC"
+    }
+  ],
+  "archiveStickies": [
+    {
+      "id": "devlens",
+      "title": "DevLens",
+      "tag": "LIVE",
+      "color": "#fef08a",
+      "x": 4540,
+      "y": 3180,
+      "rotate": -3.5,
+      "seed": 312,
+      "url": "https://lensdev.vercel.app/",
+      "summary": "Visual HTML → DOM → Layout → Paint browser engine built from scratch.",
+      "screenshotSrc": "/media/projects/devlens.png"
+    },
+    {
+      "id": "cli-brief",
+      "title": "cli-brief",
+      "tag": "PY·AI",
+      "color": "#dcfce7",
+      "x": 4775,
+      "y": 3250,
+      "rotate": 2.8,
+      "seed": 313,
+      "url": "https://github.com/CoderKavyaG/cli-brief",
+      "summary": "Open-source AI meeting-prep agent via Tavily + Playwright + Groq/Gemini."
+    },
+    {
+      "id": "cac-url",
+      "title": "cac-url",
+      "tag": "LIVE",
+      "color": "#ffedd5",
+      "x": 5015,
+      "y": 3175,
+      "rotate": -2.2,
+      "seed": 314,
+      "url": "https://cac-url.vercel.app",
+      "summary": "URL shortener w/ QR codes, custom aliases & device-level analytics."
+    },
+    {
+      "id": "co-date",
+      "title": "co-date",
+      "tag": "LIVE",
+      "color": "#dbeafe",
+      "x": 5265,
+      "y": 3260,
+      "rotate": 3.6,
+      "seed": 315,
+      "url": "https://co-date.vercel.app",
+      "summary": "Deterministic birthday → Earth lat/lng coordinate explorer.",
+      "screenshotSrc": "/media/projects/co-date.png"
+    },
+    {
+      "id": "ordermind",
+      "title": "OrderMind",
+      "tag": "AI·TS",
+      "color": "#fee2e2",
+      "x": 5510,
+      "y": 3185,
+      "rotate": -4.1,
+      "seed": 301,
+      "url": "https://github.com/CoderKavyaG/OrderMind",
+      "summary": "Built for InTheBox: turns messy WhatsApp/IG chats into structured orders."
+    },
+    {
+      "id": "gridlock",
+      "title": "GRIDLOCK",
+      "tag": "LIVE",
+      "color": "#f3e8ff",
+      "x": 4680,
+      "y": 3425,
+      "rotate": 2.5,
+      "seed": 305,
+      "url": "https://gridlock-cyan.vercel.app/",
+      "summary": "Find games that matter — real community feedback."
+    },
+    {
+      "id": "chron",
+      "title": "CHRON",
+      "tag": "LIVE",
+      "color": "#fef08a",
+      "x": 4935,
+      "y": 3470,
+      "rotate": -3.2,
+      "seed": 306,
+      "url": "https://chron-diary.vercel.app/",
+      "summary": "The days you don't count are the days that count the most."
+    },
+    {
+      "id": "reporoast",
+      "title": "repoRoast",
+      "tag": "LIVE",
+      "color": "#ffedd5",
+      "x": 5185,
+      "y": 3415,
+      "rotate": 3.8,
+      "seed": 307,
+      "url": "https://repo-roast-ashen.vercel.app",
+      "summary": "AI repository code feedback engine."
+    },
+    {
+      "id": "ops-brain",
+      "title": "ops-brain",
+      "tag": "TS",
+      "color": "#dcfce7",
+      "x": 5435,
+      "y": 3480,
+      "rotate": -2.4,
+      "seed": 308,
+      "url": "https://github.com/CoderKavyaG/ops-brain",
+      "summary": "TypeScript ops engineering repository."
+    },
+    {
+      "id": "publishing-hub",
+      "title": "publishing-hub",
+      "tag": "TS",
+      "color": "#dbeafe",
+      "x": 4820,
+      "y": 3655,
+      "rotate": 3.1,
+      "seed": 309,
+      "url": "https://github.com/CoderKavyaG/publishing-hub",
+      "summary": "TypeScript content publishing hub."
+    },
+    {
+      "id": "astrodesk",
+      "title": "Astrodesk",
+      "tag": "LIVE",
+      "color": "#fee2e2",
+      "x": 5095,
+      "y": 3680,
+      "rotate": -3.4,
+      "seed": 310,
+      "url": "https://astrodesk.vercel.app",
+      "summary": "Deployed TypeScript web application."
+    },
+    {
+      "id": "signalshq",
+      "title": "SignalsHQ",
+      "tag": "LIVE",
+      "color": "#f3e8ff",
+      "x": 5360,
+      "y": 3640,
+      "rotate": 2.9,
+      "seed": 311,
+      "url": "https://signals-hq-cyan.vercel.app",
+      "summary": "Deployed TypeScript web application."
+    }
+  ],
+  "experience": [
+    {
+      "id": "double-main",
+      "when": "jul–nov 2026 · remote · intern",
+      "label": "The Double (thedouble.ai)",
+      "note": "Full Stack Dev Intern · AI persona platform",
+      "url": "https://thedouble.ai",
+      "color": "#dcfce7",
+      "border": "#16a34a",
+      "x": 815,
+      "y": 1900,
+      "w": 360,
+      "h": 140,
+      "rotate": -2.2,
+      "seed": 101,
+      "detail": "The Double (thedouble.ai) — Full Stack Developer Intern (Jul–Nov 2026, Remote):\n• AI-native digital persona platform across React, Next.js, TypeScript, Node.js & Express.\n• Built RAG/knowledge-base retrieval pipelines and source citation rendering.\n• Built Razorpay & PayPal marketplace checkout, idempotent webhooks & atomic credit ledger.\n• Built per-second voice metering, HttpOnly guest identity + OTP & Razorpay Route payouts.\n• Integrated Google Sheets via Composio with toolkit discovery & email sanitization."
+    },
+    {
+      "id": "double-ai",
+      "when": "the double · ai systems",
+      "label": "AI Agents & Knowledge Systems",
+      "note": "RAG retrieval · source citations · Composio",
+      "color": "#ffffff",
+      "border": "#16a34a",
+      "x": 785,
+      "y": 2105,
+      "w": 295,
+      "h": 122,
+      "rotate": 2,
+      "seed": 102,
+      "detail": "AI Agents & Knowledge Systems @ The Double:\n• Built RAG/knowledge-base retrieval flows and website source citation rendering.\n• Debugged end-to-end link between retrieval, agent responses & UI citations.\n• Integrated Gmail & Google Sheets via Composio with action logging & email sanitization."
+    },
+    {
+      "id": "double-pay",
+      "when": "the double · monetization",
+      "label": "Monetization & Payment Rails",
+      "note": "Razorpay & PayPal · atomic credit ledger",
+      "color": "#fef9c3",
+      "border": "#16a34a",
+      "x": 1110,
+      "y": 2130,
+      "w": 300,
+      "h": 122,
+      "rotate": -1.8,
+      "seed": 103,
+      "detail": "Monetization & Payment Rails @ The Double:\n• Built Razorpay & PayPal marketplace integrations: creator onboarding, checkout & backend order verification.\n• Engineered atomic credit ledger, idempotent webhooks, per-second voice metering & Razorpay Route payouts.\n• Solved anonymous guest payment recovery via HttpOnly sessions + OTP verification."
+    },
+    {
+      "id": "inthebox-main",
+      "when": "May–Jul 2026 · Freelance",
+      "label": "InTheBox (inthebox.co.in)",
+      "note": "Full Stack Engineer (Freelance / Contract)",
+      "url": "https://www.inthebox.co.in/",
+      "color": "#ffedd5",
+      "border": "#ea580c",
+      "x": 1455,
+      "y": 1905,
+      "w": 375,
+      "h": 140,
+      "rotate": 1.9,
+      "seed": 104,
+      "detail": "InTheBox (inthebox.co.in) — Full Stack Engineer (Freelance / Contract, May–Jul 2026, Chandigarh):\n• Designed & built the official company website inthebox.co.in end to end.\n• Shipped an interactive 3D packaging customizer that improved client onboarding by 30%.\n• Built OrderMind — internal order management platform replacing founders' pen-and-paper workflow."
+    },
+    {
+      "id": "inthebox-3d",
+      "when": "inthebox · flagship feature",
+      "label": "3D Packaging Customizer",
+      "note": "+30% client onboarding conversion",
+      "url": "https://www.inthebox.co.in/",
+      "color": "#ffffff",
+      "border": "#ea580c",
+      "x": 1470,
+      "y": 2110,
+      "w": 270,
+      "h": 115,
+      "rotate": -2.1,
+      "seed": 105,
+      "detail": "Interactive 3D Packaging Customizer @ InTheBox:\n• Let prospective clients customize packaging visually inside the browser.\n• Improved client onboarding conversion by 30% directly on inthebox.co.in."
+    },
+    {
+      "id": "inthebox-ordermind",
+      "when": "inthebox · internal ops",
+      "label": "OrderMind (pinned below)",
+      "note": "replaced pen-and-paper workflow",
+      "url": "https://github.com/CoderKavyaG/OrderMind",
+      "color": "#fee2e2",
+      "border": "#dc2626",
+      "x": 1490,
+      "y": 2295,
+      "w": 295,
+      "h": 118,
+      "rotate": 2.3,
+      "seed": 106,
+      "detail": "OrderMind @ InTheBox:\n• Internal order management platform replacing founders' pen-and-paper workflow.\n• Centralized incoming WhatsApp/Instagram orders and automated status tracking & operations."
+    },
+    {
+      "id": "devlearn",
+      "when": "nov 2023–jun 2025 · chandigarh",
+      "label": "DevLearn · Co-Founder",
+      "note": "0 → 2,000+ members · 150+ mentored",
+      "color": "#dbeafe",
+      "border": "#2563eb",
+      "x": 830,
+      "y": 2335,
+      "w": 345,
+      "h": 128,
+      "rotate": -2,
+      "seed": 107,
+      "detail": "DevLearn (DevLearn_com) — Co-Founder (Nov 2023–Jun 2025, Chandigarh):\n• Scaled developer community platform from 0 → 2,000+ active members.\n• Built backend & event-listing infra.\n• Mentored 150+ students through their first deployed full-stack & Web3 apps; organized & spoke at events."
+    },
+    {
+      "id": "hackquest",
+      "when": "jan–mar 2025 · remote · intern",
+      "label": "HackQuest · CM Intern",
+      "note": "Co-Learning Camps · Arbitrum/Mantle/EDU",
+      "color": "#f3e8ff",
+      "border": "#9333ea",
+      "x": 1125,
+      "y": 2515,
+      "w": 330,
+      "h": 124,
+      "rotate": 2.1,
+      "seed": 108,
+      "detail": "HackQuest — Community Manager Intern (Jan–Mar 2025, Remote):\n• Led IRL Co-Learning Camps across Chitkara Univ, Chandigarh Univ, Delhi & Rajasthan.\n• Ran cohorts 9, 11 & 15 (Eclipse Edition).\n• Drove builder submissions for Arbitrum Open House, Mantle Global Hackathon & EDU Chain."
+    },
+    {
+      "id": "cohort",
+      "when": "2024–2025 · cert",
+      "label": "100xDevs Cohort 3.0",
+      "note": "Harkirat Singh · backend & systems",
+      "color": "#fef9c3",
+      "border": "#141413",
+      "x": 1505,
+      "y": 2495,
+      "w": 265,
+      "h": 105,
+      "rotate": -2.4,
+      "seed": 110,
+      "detail": "Full-stack systems engineering: Node, TS, Postgres, Redis, Docker, WebSockets & scaling."
+    }
+  ],
+  "linkedinJourney": [
+    {
+      "id": "li-gZ9Jr3cf",
+      "shortUrl": "https://lnkd.in/p/gZ9Jr3cf",
+      "url": "https://www.linkedin.com/posts/coderkavyag_%F0%9D%99%96-%F0%9D%99%AA%F0%9D%99%A8%F0%9D%99%9A%F0%9D%99%A7-%F0%9D%99%A5%F0%9D%99%96%F0%9D%99%9E%F0%9D%99%99-%F0%9D%99%9B%F0%9D%99%A4%F0%9D%99%A7-%F0%9D%99%98%F0%9D%99%A7%F0%9D%99%9A%F0%9D%99%99%F0%9D%99%9E%F0%9D%99%A9%F0%9D%99%A8-share-7504496307294642176-i8O6/",
+      "date": "SEP 14, 2026",
+      "headline": "a user paid for credits. then their browser forgot they existed.",
+      "takeaway": "anonymous identity → server-side credits → OTP recovery → restored balance. checkout is usually the easy part.",
+      "image": "/media/life/li-gZ9Jr3cf.jpg",
+      "rotate": -2.4
+    },
+    {
+      "id": "li-gk3Uj6U7",
+      "shortUrl": "https://lnkd.in/p/gk3Uj6U7",
+      "url": "https://www.linkedin.com/posts/coderkavyag_i-went-from-being-frustrated-over-a-tool-share-7519807062349111297-uq7z/",
+      "date": "OCT 26, 2026",
+      "headline": "frustrated over Composio → convo with its builder",
+      "takeaway": "shared my Gmail/Sheets integration struggle on X and got guided by Palash Kala on context & evaluation — check docs carefully.",
+      "image": "/media/life/li-gk3Uj6U7.jpg",
+      "rotate": 1.9
+    },
+    {
+      "id": "li-gvCYbkJb",
+      "shortUrl": "https://lnkd.in/p/gvCYbkJb",
+      "url": "https://www.linkedin.com/posts/coderkavyag_things-that-seem-easy-on-paper-may-not-be-ugcPost-7520040407771082752-TMXb/",
+      "date": "OCT 30, 2026",
+      "headline": "adding citations to AI chat isn't as simple as it looks",
+      "takeaway": "the visible feature might be small, but linking answers back to real supporting evidence takes deep plumbing behind it.",
+      "image": "",
+      "rotate": -1.7
+    }
+  ],
+  "entries": [
+    {
+      "id": "my-relation-ai",
+      "kind": "BLOG",
+      "aspect": "paper",
+      "title": "My relation with A.I",
+      "subtitle": "sharing what i really feel when interviewer ask about my relation .",
+      "sourceUrl": "https://kavi.live/blog/my-relation-with-ai",
+      "coverImage": "https://res.cloudinary.com/dcyikz3jk/image/upload/v1792604796/lof2uotjozlxowb6hizs.jpg",
+      "date": "OCT 21, 2026",
+      "readTime": "3 min",
+      "published": true,
+      "x": 2040,
+      "y": 650,
+      "w": 285,
+      "h": 195,
+      "rotate": -3.8,
+      "seed": 401,
+      "excerpt": "every interviewer , founder today wants to know my relation with my ai agents...",
+      "chapters": [
+        {
+          "id": "ai-1",
+          "title": "My relation with A.I",
+          "content": "**every interviewer , founder today wants to know my relation with my ai agents** , everybody wants to judge my relationship , whether i am using claude , chatgpt , gemini or still stuck with some old github copilot student subscription. wherever i go , i am asked this thing , someone wants to understand the dynamics between our relationship , someone wants to see how i carry this relationship or someone wants to see my loyalty to my models . and if you have reached till now , you must be thinking he must have used ai to write this as well , don't worry my ai don't like writing posts/blogs , he likes to be a partner in crime only when his special ide is opened on machine. \n\ni have been in this thought race for quite a time who will replace whom ? and one thing is sure i can't replace ai , god knows how he interprets so many knowledge . ahh ! don't judge my ai knowledge through this , just was slag , i know your rag , context , pre training etc stuff , it was just joke sorry so for everyone let me explain my relation with my ai : man it changes everyday , some day he is my mentor my senior developer sitting in my chatbox answering to my doubts and making me feel dumb by dumping another load of information. and some day he is my friend helping me feel relaxed after tons of rejection mails hit my inbox early morning and making me realise something big is waiting for me do i use ai to code ? \n\nyeahh cause i suck at code , just jokes or is it , absolutely cause ai if made one thing faster that is experimenting , i can ship my ideas quite fast though still i ship less cause i am overthinker , get hallucinated more than any ai model so ai is yet to achieve that mile to replace the human developers , but getting back to track it helps shaping my crazy ideas into broken implementations which on some requests and lot of screenshots and code snippets , we able to produce the results as expected with hopes that it didnot break any other connection . \n\n*hope it made my relation with ai more clear. for more intrusive thoughts , keep following mr goelsahhab aka kavya goel . sorry for spelling mistakes if any , cause not putting it through my ai , he is tired and writing this at 4 am so letting him sleep , have good day , byeeee*"
+        }
+      ],
+      "body": [
+        "every interviewer , founder today wants to know my relation with my ai agents , everybody wants to judge my relationship , whether i am using claude , chatgpt , gemini or still stuck with some old github copilot student subscription. wherever i go , i am asked this thing , someone wants to understand the dynamics between our relationship , someone wants to see how i carry this relationship or someone wants to see my loyalty to my models . and if you have reached till now , you must be thinking he must have used ai to write this as well , don't worry my ai don't like writing posts/blogs , he likes to be a partner in crime only when his special ide is opened on machine. i have been in this thought race for quite a time who will replace whom ? and one thing is sure i can't replace ai , god knows how he interprets so many knowledge . ahh ! don't judge my ai knowledge through this , just was slag , i know your rag , context , pre training etc stuff , it was just joke sorry so for everyone let me explain my relation with my ai : man it changes everyday , some day he is my mentor my senior developer sitting in my chatbox answering to my doubts and making me feel dumb by dumping another load of information. and some day he is my friend helping me feel relaxed after tons of rejection mails hit my inbox early morning and making me realise something big is waiting for me do i use ai to code ? yeahh cause i suck at code , just jokes or is it , absolutely cause ai if made one thing faster that is experimenting , i can ship my ideas quite fast though still i ship less cause i am overthinker , get hallucinated more than any ai model so ai is yet to achieve that mile to replace the human developers , but getting back to track it helps shaping my crazy ideas into broken implementations which on some requests and lot of screenshots and code snippets , we able to produce the results as expected with hopes that it didnot break any other connection . hope it made my relation with ai more clear. for more intrusive thoughts , keep following mr goelsahhab aka kavya goel . sorry for spelling mistakes if any , cause not putting it through my ai , he is tired and writing this at 4 am so letting him sleep , have good day , byeeee"
+      ],
+      "initialLikes": 24,
+      "initialComments": [
+        {
+          "id": "c1",
+          "author": "Rohan M.",
+          "text": "4am unedited honesty hits different.",
+          "date": "Oct 22"
+        }
+      ],
+      "relatedBlogIds": [
+        "browser-working"
+      ],
+      "relatedProjectIds": [
+        "wakeup"
+      ]
+    },
+    {
+      "id": "browser-working",
+      "kind": "BLOG",
+      "aspect": "paper",
+      "title": "Understanding Working of Browser",
+      "subtitle": "Understanding tokenisation, DOM building, layout, and painting , the pipeline that turns your code into pixels",
+      "sourceUrl": "https://kavi.live/blog/understanding-working-of-browser",
+      "coverImage": "https://res.cloudinary.com/dcyikz3jk/image/upload/v1779208794/aljhumumucswijtkabh4.png",
+      "date": "MAY 2026",
+      "readTime": "8 min",
+      "published": true,
+      "x": 2450,
+      "y": 540,
+      "w": 325,
+      "h": 215,
+      "rotate": 2.9,
+      "seed": 402,
+      "excerpt": "Understanding tokenisation, DOM building, layout, and painting , the pipeline that turns your code into pixels",
+      "chapters": [
+        {
+          "id": "br-0",
+          "title": "Introduction",
+          "content": "Understanding tokenisation, DOM building, layout, and painting , the pipeline that turns your code into pixels\n\nHey, quick heads up — this blog is heavily inspired by ramx.in(https://ramx.in)'s writing style and approach to making technical things feel human.\n\nAlso if you find this useful, do follow me on my socials 𝕏(https://x.com/coderkavyag) · LinkedIn(https://www.linkedin.com/in/coderkavyag/) · GitHub(https://github.com/coderkavyag)"
+        },
+        {
+          "id": "br-1",
+          "title": "Okay, real talk",
+          "content": "You've written HTML. You've written CSS. You hit save, you open the browser, and boom, your page is there. But have you ever stopped and thought: what actually just happened? Like, genuinely, how did a string of characters like div, style, and color:red turn into a coloured rectangle on your screen? I hadn't. Not really. I mean, I knew the browser did something. I'd heard words like \"rendering pipeline\" and \"DOM\" thrown around. But I never truly understood it until I tried building tiny parts of it myself. And in this blog, I'm going to walk you through exactly what I learned exploring it."
+        },
+        {
+          "id": "br-2",
+          "title": "First — what even is a browser engine?",
+          "content": "When you load a webpage, the browser doesn't just \"show it.\" It runs your code through a whole pipeline, a series of stages that each transform your input into something the next stage can understand, until eventually something gets painted onto your screen. The stages (roughly) are:\n1. Tokenization — breaking your HTML string into meaningful chunks\n2. DOM Building — turning those chunks into a tree structure\n3. Style Resolution — figuring out what each element looks like\n4. Layout — calculating where everything goes on the page\n5. Painting — actually drawing it\nLet's go through each one. I'll keep it real and skip the textbook jargon where I can."
+        },
+        {
+          "id": "br-3",
+          "title": "\"What even is this Tokenisation?\"",
+          "content": "Imagine you're the browser and someone just handed you a simple HTML file to write \"Hello World\" on screen. You don't see structure. You just see a long string of characters. The tokenizer's job is to read through that string and break it into tokens — small, labelled pieces that actually mean something. A token is basically:\n\"this is an open tag\"\n\"this is a close tag\"\n\"this is text content\"\nSo the above HTML becomes something like:\n| Token Type | Value |\n| openTag | div |\n| openTag | h1 |\n| text | \"Hello\" |\n| closeTag | h1 |\n| openTag | p |\n| text | \"World\" |\n| closeTag | p |\n| closeTag | div |\nIn basic browser engines, the tokenizer often uses regex and character scanning to pull out tags, attributes like class or style, and text nodes. It's surprisingly simple code — but it's also the foundation everything else is built on. Get this wrong and everything downstream breaks."
+        },
+        {
+          "id": "br-4",
+          "title": "DOM Building — \"Okay, how do these pieces fit together?\"",
+          "content": "Now we have a list of tokens. But a list is flat. HTML is nested. A p inside a div isn't just \"p comes after div\" — it's a child of div. That parentchild relationship is what the DOM (Document Object Model) captures. The DOM is a tree. And building it from a flat list of tokens is a classic computer science problem: you use a stack. Here's the idea:\nWhen you see an openTag, create a node and push it onto the stack\nWhen you see text, attach it as a child of whatever's currently on top of the stack\nWhen you see a closeTag, pop the top of the stack because that element is now \"done\"\nThe top of the stack is always your current \"context\" — the element you're currently inside. So our token list from before builds into:\ntxt\ndiv\n├── h1\n│ └── \"Hello\"\n└── p\n└── \"World\"\nThis is the DOM tree. This is what document.querySelector() is navigating when you write JavaScript. Now you know why it's called a tree. The insight: The DOM isn't some abstract browser concept. It's a data structure. A tree. And it's built from your HTML using a stack — the same stack you use to solve bracketmatching problems in DSA."
+        },
+        {
+          "id": "br-5",
+          "title": "Style Resolution — \"What does it actually look like?\"",
+          "content": "We have the tree. Now the browser needs to figure out: what are the visual properties of each node? This is the style engine, and it does a few things:\n\nDefault styles\nBrowsers have builtin stylesheets. An h1 is big and bold by default. A p has a certain margin. This is why unstyled HTML still looks somewhat structured.\n\nInline styles\nIf your element has: div style=\"color:red; fontsize:14px\" the engine parses that string and applies those values.\n\nInheritance\nIf you set color: blue on a div, its children should also be blue unless they override it. The style engine walks down the tree and propagates inherited properties. In basic browser engines, the style engine often attaches a computedStyle object to every node in the tree, so by the time the layout engine touches a node, it already knows its font size, background color, border, padding, and everything else. The insight: \"Computed styles\" aren't magic. They're the result of merging defaults, your styles, and inherited values in order. That's why !important is such a big deal — it breaks the expected resolution order."
+        },
+        {
+          "id": "br-6",
+          "title": "Layout — \"Where does it go?\"",
+          "content": "This is the most mathheavy step, and honestly the one that surprised me most. The layout engine figures out the exact x, y coordinates and width, height of every single element before anything is drawn. For block layout (the default for divs, paragraphs, etc.), the rule is simple: Elements stack vertically. Each block starts where the previous one ended, and stretches to the full width of its parent. For flexbox, it gets more interesting. The engine has to:\nFind all flex children\nDistribute available space between them\nAlign them along the cross axis\nEven implementing a basic flexbox system gives you massive respect for the people who wrote the CSS spec. The insight: Every single element on every webpage has coordinates calculated before anything is painted. The browser isn't drawing things and then checking if they fit. It figures out where everything goes first, then draws."
+        },
+        {
+          "id": "br-7",
+          "title": "Painting — \"Finally, let's make something visible\"",
+          "content": "This is the satisfying part. The painter takes the layout tree with all its computed styles and calculated positions — and draws everything onto a canvas. For each element, in order:\n1. Draw the background (color or image)\n2. Draw the border\n3. Draw the text content\nThat's it, more or less. In basic browser engines using the HTML5 Canvas API, every element becomes a rectangle (or a rectangle with rounded corners). Text gets rendered at the right position with the right font size and color. And because the layout engine already did all the hard work, the painter becomes surprisingly peaceful to write. Just: \"draw this box here, with these styles.\" The insight: Painting is the last step, not the first. The browser has done enormous amounts of work before a single pixel appears on screen. This is why performance optimizations like \"avoid layout thrashing\" exist — triggering a relayout means redoing all that math before repainting."
+        },
+        {
+          "id": "br-8",
+          "title": "Why this stuff is so cool to build",
+          "content": "You can read about browser internals for hours. But the moment you try building even a tiny part of it, everything suddenly clicks. When your tokenizer breaks on a selfclosing tag, you feel the edge case. When your stackbased DOM builder misparents a node, you finally understand tree traversal properly. When your flexbox math is wrong, you suddenly understand what alignitems actually does. That learning hits very differently compared to just reading theory."
+        },
+        {
+          "id": "br-9",
+          "title": "What's coming next",
+          "content": "This is only scratching the surface. There are still huge parts of browsers left to explore:\nExternal CSS parsing\nThe full CSS cascade\nBox model visualization\nEvent systems\nReflow and repaint optimization\nLayer compositing\nGPU rendering\n3D layer visualization\nJavaScript execution engines\nThe deeper you go, the more insane modern browsers start feeling."
+        },
+        {
+          "id": "br-10",
+          "title": "Your homework (yes, seriously)",
+          "content": "If you want to understand browsers deeply:\n1. Pick one stage — tokenization, DOM building, layout, or painting\n2. Try writing a tiny version of it from scratch\n3. Break something\n4. Debug it\n5. Understand why it broke\nThat's it. You'll learn more in two hours of that than in ten hours of passive reading."
+        },
+        {
+          "id": "br-11",
+          "title": "Resources that helped me",
+          "content": "To understand the rendering pipeline\nCritical Rendering Path — web.dev(https://web.dev/articles/criticalrenderingpath)\nbrowser.engineering(https://browser.engineering) — an actual book about building a browser in Python. Fantastic.\nInside look at modern web browser — Chrome Developers(https://developer.chrome.com/blog/insidebrowserpart1/)\n\nIf you liked this, share it with someone who's ever said: \"I don't really know how browsers work.\" Because now you do. And once you understand the pipeline, you start seeing the web very differently. — Kavya Goel"
+        }
+      ],
+      "body": [
+        "Understanding tokenisation, DOM building, layout, and painting , the pipeline that turns your code into pixels"
+      ],
+      "initialLikes": 42,
+      "initialComments": [
+        {
+          "id": "c2",
+          "author": "Ananya S.",
+          "text": "DevLens + this essay made it click.",
+          "date": "May 14"
+        }
+      ],
+      "relatedBlogIds": [
+        "my-relation-ai"
+      ],
+      "relatedProjectIds": [
+        "syncspace"
+      ]
+    },
+    {
+      "id": "yt-oOpO0rF9Phk",
+      "kind": "VLOG",
+      "aspect": "16:9",
+      "youtubeId": "oOpO0rF9Phk",
+      "thumbnailSrc": "/media/vlogs/oOpO0rF9Phk.jpg",
+      "title": "i am failing badly , survival is the key",
+      "date": "DEC 23, 2026",
+      "readTime": "YOUTUBE",
+      "x": 3190,
+      "y": 545,
+      "w": 355,
+      "h": 245,
+      "rotate": -4.6,
+      "seed": 410,
+      "excerpt": "Raw vlog update from @kkavikehnachahtehai.",
+      "body": [
+        "Watch directly on YouTube: https://www.youtube.com/watch?v=oOpO0rF9Phk"
+      ],
+      "initialLikes": 0,
+      "initialComments": []
+    },
+    {
+      "id": "yt-saFdixuLSB4",
+      "kind": "VLOG",
+      "aspect": "16:9",
+      "youtubeId": "saFdixuLSB4",
+      "thumbnailSrc": "/media/vlogs/saFdixuLSB4.jpg",
+      "title": "got a reply to my cold email | day 9 of unemployment",
+      "date": "NOV 20, 2026",
+      "readTime": "YOUTUBE",
+      "x": 3605,
+      "y": 620,
+      "w": 345,
+      "h": 240,
+      "rotate": 3.4,
+      "seed": 411,
+      "excerpt": "Back to building as the first reply to a cold email lands in my inbox.",
+      "body": [
+        "Watch directly on YouTube: https://www.youtube.com/watch?v=saFdixuLSB4"
+      ],
+      "initialLikes": 0,
+      "initialComments": []
+    },
+    {
+      "id": "yt-J3YHDOs95LA",
+      "kind": "VLOG",
+      "aspect": "16:9",
+      "youtubeId": "J3YHDOs95LA",
+      "thumbnailSrc": "/media/vlogs/J3YHDOs95LA.jpg",
+      "title": "day 4 of being unemployed | journey",
+      "date": "NOV 14, 2026",
+      "readTime": "YOUTUBE",
+      "x": 2600,
+      "y": 880,
+      "w": 320,
+      "h": 220,
+      "rotate": -2.5,
+      "seed": 412,
+      "excerpt": "Some chapters end before you expect them to — documenting the honest transition.",
+      "body": [
+        "Watch directly on YouTube: https://www.youtube.com/watch?v=J3YHDOs95LA"
+      ],
+      "initialLikes": 0,
+      "initialComments": []
+    },
+    {
+      "id": "yt-fnDrWzdRqqY",
+      "kind": "VLOG",
+      "aspect": "9:16",
+      "youtubeId": "fnDrWzdRqqY",
+      "thumbnailSrc": "/media/vlogs/fnDrWzdRqqY.jpg",
+      "title": "let's get obsessed #100dayschallenge",
+      "date": "JUL 12, 2025",
+      "readTime": "SHORT",
+      "x": 3415,
+      "y": 870,
+      "w": 185,
+      "h": 295,
+      "rotate": 4.1,
+      "seed": 414,
+      "excerpt": "Short coding check-in from the #100dayschallenge series.",
+      "body": [
+        "Watch directly on YouTube: https://www.youtube.com/shorts/fnDrWzdRqqY"
+      ],
+      "initialLikes": 0,
+      "initialComments": []
+    }
+  ],
+  "polaroids": [
+    {
+      "id": "snap-double",
+      "caption": "shipping payment rails",
+      "tag": "WORK",
+      "imageSrc": "/media/life/li-gZ9Jr3cf.jpg",
+      "x": 1045,
+      "y": 825,
+      "w": 260,
+      "h": 255,
+      "rotate": 2.1,
+      "seed": 805,
+      "tint": "#dcfce7"
+    },
+    {
+      "id": "snap-composio",
+      "caption": "composio + docs deep dive",
+      "tag": "BUILD",
+      "imageSrc": "/media/life/li-gk3Uj6U7.jpg",
+      "x": 1385,
+      "y": 795,
+      "w": 265,
+      "h": 255,
+      "rotate": -3.4,
+      "seed": 806,
+      "tint": "#ffedd5"
+    }
+  ],
+  "lifeFolders": [
+    {
+      "id": "alb-profile",
+      "name": "Profile & Sketches",
+      "tag": "LOCAL",
+      "color": "#fef3c7",
+      "x": 760,
+      "y": 1135,
+      "rotate": -2.8,
+      "images": [
+        {
+          "id": "ps-1",
+          "src": "/media/kavya-sketch.jpg",
+          "caption": "whiteboard marker sketch"
+        },
+        {
+          "id": "ps-2",
+          "src": "/uploads/1798447400783-147709304.jpg",
+          "caption": "profile portrait"
+        }
+      ]
+    },
+    {
+      "id": "alb-desk",
+      "name": "Building & Desk",
+      "tag": "LINKEDIN",
+      "color": "#dbeafe",
+      "x": 1065,
+      "y": 1175,
+      "rotate": 2.2,
+      "images": [
+        {
+          "id": "bd-1",
+          "src": "/media/life/li-gk3Uj6U7.jpg",
+          "caption": "composio + docs deep dive"
+        },
+        {
+          "id": "bd-2",
+          "src": "/media/life/li-gZ9Jr3cf.jpg",
+          "caption": "shipping payment rails"
+        },
+        {
+          "id": "bd-3",
+          "src": "/media/life/hostel-vlog.jpg",
+          "caption": "hostel desk & vlogs"
+        }
+      ]
+    },
+    {
+      "id": "alb-builds",
+      "name": "Shipped Builds",
+      "tag": "BUILDS",
+      "color": "#dcfce7",
+      "x": 1390,
+      "y": 1135,
+      "rotate": -1.9,
+      "images": [
+        {
+          "id": "sb-1",
+          "src": "/media/projects/wakeup.png",
+          "caption": "Wakeup — Developer OS"
+        },
+        {
+          "id": "sb-2",
+          "src": "/media/projects/dakhbar.png",
+          "caption": "Dakhbar v2 — intelligence engine"
+        },
+        {
+          "id": "sb-3",
+          "src": "/media/projects/syncspace.png",
+          "caption": "SyncSpace — local-first CRDTs"
+        },
+        {
+          "id": "sb-4",
+          "src": "/media/projects/drift.png",
+          "caption": "Drift-Chat — P2P WebRTC"
+        },
+        {
+          "id": "sb-5",
+          "src": "/media/projects/devlens.png",
+          "caption": "DevLens — HTML/DOM engine"
+        },
+        {
+          "id": "sb-6",
+          "src": "/media/projects/co-date.png",
+          "caption": "co-date — deterministic map"
+        }
+      ]
+    },
+    {
+      "id": "alb-socials",
+      "name": "Moments & Socials",
+      "tag": "IG & YT",
+      "color": "#fce7f3",
+      "x": 1015,
+      "y": 1435,
+      "rotate": 3.1,
+      "images": [
+        {
+          "id": "ms-1",
+          "src": "/media/reels/DhaYA-zBd-w.jpg",
+          "caption": "@kkavikehnachahtehai · Dec 26"
+        },
+        {
+          "id": "ms-2",
+          "src": "/media/reels/DhXzyOAMacJ.jpg",
+          "caption": "@kkavikehnachahtehai · Dec 25"
+        },
+        {
+          "id": "ms-3",
+          "src": "/media/reels/DhVQVYHhdnb.jpg",
+          "caption": "@kkavikehnachahtehai · Dec 24"
+        },
+        {
+          "id": "ms-4",
+          "src": "/media/vlogs/oOpO0rF9Phk.jpg",
+          "caption": "i am failing badly, survival is the key"
+        },
+        {
+          "id": "ms-5",
+          "src": "/media/vlogs/saFdixuLSB4.jpg",
+          "caption": "got a reply to my cold email"
+        }
+      ]
+    }
+  ],
+  "socials": [
+    {
+      "id": "ig-reel-1",
+      "kind": "IG REEL",
+      "title": "@kkavikehnachahtehai · Dec 26",
+      "meta": "Instagram Reel embed",
+      "url": "https://www.instagram.com/reel/DhaYA-zBd-w/",
+      "embedUrl": "https://www.instagram.com/reel/DhaYA-zBd-w/embed/",
+      "image": "/media/reels/DhaYA-zBd-w.jpg",
+      "x": 560,
+      "y": 3700,
+      "w": 225,
+      "h": 340,
+      "rotate": -4.2,
+      "seed": 501
+    },
+    {
+      "id": "ig-reel-2",
+      "kind": "IG REEL",
+      "title": "@kkavikehnachahtehai · Dec 25",
+      "meta": "Instagram Reel embed",
+      "url": "https://www.instagram.com/reel/DhXzyOAMacJ/",
+      "embedUrl": "https://www.instagram.com/reel/DhXzyOAMacJ/embed/",
+      "image": "/media/reels/DhXzyOAMacJ.jpg",
+      "x": 850,
+      "y": 3825,
+      "w": 220,
+      "h": 335,
+      "rotate": 3.1,
+      "seed": 502
+    },
+    {
+      "id": "ig-reel-3",
+      "kind": "IG REEL",
+      "title": "@kkavikehnachahtehai · Dec 24",
+      "meta": "Instagram Reel embed",
+      "url": "https://www.instagram.com/reel/DhVQVYHhdnb/",
+      "embedUrl": "https://www.instagram.com/reel/DhVQVYHhdnb/embed/",
+      "image": "/media/reels/DhVQVYHhdnb.jpg",
+      "x": 1135,
+      "y": 3690,
+      "w": 215,
+      "h": 330,
+      "rotate": -2.4,
+      "seed": 503
+    },
+    {
+      "id": "x-pinned",
+      "kind": "X",
+      "title": "here's a lil about me :)",
+      "excerpt": "21, love building stuff · interned at thedouble.ai as fullstack dev · currently in 4th yr, building & learning ai",
+      "meta": "503 views · 7 likes",
+      "date": "Nov 27",
+      "url": "https://x.com/goelsahhab/status/2126252510688227385",
+      "x": 565,
+      "y": 4125,
+      "w": 295,
+      "h": 185,
+      "rotate": 2.8,
+      "seed": 504
+    },
+    {
+      "id": "x-hostel",
+      "kind": "X",
+      "title": "leaving hostel finally",
+      "excerpt": "spent 3.5 yrs at this place — this room has seen every version of me. tried vlogging in morning, attached a bit.",
+      "meta": "236 views · 3 likes",
+      "date": "Dec 19",
+      "image": "/media/life/hostel-vlog.jpg",
+      "url": "https://x.com/goelsahhab/status/2134203335196692491",
+      "x": 960,
+      "y": 4225,
+      "w": 315,
+      "h": 245,
+      "rotate": -3.6,
+      "seed": 505
+    },
+    {
+      "id": "x-internship",
+      "kind": "X",
+      "title": "why i didn't name my company early",
+      "excerpt": "I just kept posting what I am working upon and stuff regarding it — you never know when it points back.",
+      "meta": "158 views · 4 likes",
+      "date": "Dec 16",
+      "url": "https://x.com/goelsahhab/status/2133041157726990654",
+      "x": 1340,
+      "y": 4105,
+      "w": 285,
+      "h": 175,
+      "rotate": 4.4,
+      "seed": 506
+    },
+    {
+      "id": "li-badge",
+      "kind": "LI_BADGE",
+      "title": "in/coderkavyag",
+      "meta": "LinkedIn",
+      "url": "https://www.linkedin.com/in/coderkavyag/",
+      "x": 1430,
+      "y": 3820,
+      "w": 220,
+      "h": 52,
+      "rotate": -2.1,
+      "seed": 507
+    }
+  ],
+  "widgets": [
+    {
+      "id": "w-1798491968576",
+      "type": "sticky",
+      "content": "welcome to my world",
+      "color": "#fef08a",
+      "url": "",
+      "x": 2057,
+      "y": 1236,
+      "w": 220,
+      "h": 120,
+      "rotate": -2
+    }
+  ],
+  "readingList": [
+    "System Design Interview (Alex Xu)"
+  ],
+  "bookshelf": [
+    {
+      "id": "sys-design",
+      "title": "System Design Interview",
+      "author": "Alex Xu",
+      "category": "BACKEND",
+      "takeaway": "great mental checklists for scaling rate limiters, queues & feeds.",
+      "color": "#1e3a8a",
+      "textColor": "#ffffff",
+      "height": 146,
+      "thickness": 30
+    },
+    {
+      "id": "atomic-habits",
+      "title": "Atomic Habits",
+      "author": "James Clear",
+      "category": "HABITS & SYSTEMS",
+      "status": "Read",
+      "takeaway": "You do not rise to the level of your goals—you fall to the level of your systems. Building small, repeatable daily loops around shipping code, writing, and learning compounds far faster than relying on bursts of late-night motivation. Treating every commit and habit as a vote for the builder I want to become makes consistency feel mechanical rather than exhausting.",
+      "color": "#F4DFB6",
+      "textColor": "#141413",
+      "height": 168,
+      "thickness": 38
+    },
+    {
+      "id": "subtle-art",
+      "title": "The Subtle Art of Not Giving a F*ck",
+      "author": "Mark Manson",
+      "category": "MINDSET & FOCUS",
+      "status": "Read",
+      "takeaway": "Focus is subtraction: deciding what actually deserves your finite energy and ruthlessly ignoring the rest. Saying no to vanity metrics, shiny distractions, and misaligned projects leaves real room to care deeply about hard problems, honest user feedback, and work that genuinely matters—even when shipping means wrestling through uncertainty.",
+      "color": "#E85D2A",
+      "textColor": "#FFFFFF",
+      "height": 164,
+      "thickness": 40
+    }
+  ],
+  "tracks": [
+    {
+      "id": "dhh-namastute",
+      "title": "Namastute",
+      "artist": "Seedhe Maut",
+      "durationSec": 30,
+      "labelColor": "#ea580c",
+      "coverArt": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/8c/3c/10/8c3c1016-be7e-666c-225d-00b671fb38e0/199066150108.jpg/100x100bb.jpg",
+      "audioUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/d5/e9/7bd5e9b5-fad5-bd9d-5fb0-85a1d7bc2dd1/mzaf_12155719856930481920.plus.aac.p.m4a"
+    },
+    {
+      "id": "dhh-iguess",
+      "title": "I Guess",
+      "artist": "KR$NA",
+      "durationSec": 30,
+      "labelColor": "#2563eb",
+      "coverArt": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d2/5e/7e/d25e7e4c-f25d-3770-54ae-d89821b7b26c/3617052451949.jpg/100x100bb.jpg",
+      "audioUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c7/5c/68/c75c68ce-1eea-c2c9-ed81-505afe695ea0/mzaf_690900378708172363.plus.aac.p.m4a"
+    },
+    {
+      "id": "dhh-punyapaap",
+      "title": "Punya Paap",
+      "artist": "DIVINE",
+      "durationSec": 30,
+      "labelColor": "#16a34a",
+      "coverArt": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/14/8d/39/148d39c0-62bc-a764-d674-5527600885c2/20UM1IM09596.rgb.jpg/100x100bb.jpg",
+      "audioUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/39/30/83/3930831a-1421-fa91-14dd-d99dab3c2f45/mzaf_17832675707550672033.plus.aac.p.m4a"
+    },
+    {
+      "id": "dhh-nahihaiwoh",
+      "title": "Nahi Hai Woh",
+      "artist": "Shah Rule, MC Altaf & Raftaar",
+      "durationSec": 30,
+      "labelColor": "#9333ea",
+      "coverArt": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/63/27/ce/6327ce46-b651-126e-1371-36a463e0da85/196626703330.jpg/100x100bb.jpg",
+      "audioUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3b/5e/3f/3b5e3f7f-096c-9f6b-5395-7c897207f5ed/mzaf_4475688440932556762.plus.aac.p.m4a"
+    },
+    {
+      "id": "dhh-mirchi",
+      "title": "Mirchi",
+      "artist": "DIVINE & MC Altaf",
+      "durationSec": 30,
+      "labelColor": "#b45309",
+      "coverArt": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ae/a1/1b/aea11bad-10ae-96d4-5212-e3b0db53bedd/20UMGIM89461.rgb.jpg/100x100bb.jpg",
+      "audioUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/21/88/cd/2188cd88-bde4-5958-5d8c-1d366eb5930e/mzaf_4740066004162575331.plus.aac.p.m4a"
+    }
+  ],
+  "obsessedLately": [
+    "social-media feeds work",
+    "browser internal tooling",
+    "customer experiences through product"
+  ],
+  "techMindmap": [
+    {
+      "group": "Backend",
+      "items": "Node · TS · Postgres · Redis · BullMQ"
+    },
+    {
+      "group": "Frontend",
+      "items": "Next.js · React · Tailwind · Canvas"
+    },
+    {
+      "group": "Systems",
+      "items": "WebRTC · WebSockets · Yjs · Docker"
+    },
+    {
+      "group": "Infra",
+      "items": "Composio · AWS · Vercel"
+    }
+  ],
+  "messages": [],
+  "guestNotes": [],
+  "polls": [
+    {
+      "id": "poll-fav-build",
+      "question": "Favorite build on this board?",
+      "accent": "#dc2626",
+      "options": [
+        {
+          "id": "wakeup",
+          "label": "Wakeup",
+          "votes": 0
+        },
+        {
+          "id": "dakhbar",
+          "label": "Dakhbar",
+          "votes": 0
+        },
+        {
+          "id": "syncspace",
+          "label": "SyncSpace",
+          "votes": 0
+        },
+        {
+          "id": "thedailydev",
+          "label": "TheDailyDev",
+          "votes": 0
+        },
+        {
+          "id": "drift",
+          "label": "Drift-Chat",
+          "votes": 0
+        }
+      ],
+      "voters": {}
+    },
+    {
+      "id": "poll-next-build",
+      "question": "What should I build next?",
+      "accent": "#2563eb",
+      "options": [
+        {
+          "id": "ext",
+          "label": "Browser-extension tools",
+          "votes": 0
+        },
+        {
+          "id": "local",
+          "label": "Local-first dev apps",
+          "votes": 0
+        },
+        {
+          "id": "agents",
+          "label": "AI agent workflows",
+          "votes": 0
+        },
+        {
+          "id": "vlogs",
+          "label": "More YouTube build vlogs",
+          "votes": 0
+        }
+      ],
+      "voters": {}
+    },
+    {
+      "id": "poll-origin",
+      "question": "How did you land here?",
+      "accent": "#16a34a",
+      "options": [
+        {
+          "id": "linkedin",
+          "label": "LinkedIn",
+          "votes": 0
+        },
+        {
+          "id": "x",
+          "label": "X / Twitter",
+          "votes": 0
+        },
+        {
+          "id": "ig-yt",
+          "label": "IG / YouTube",
+          "votes": 0
+        },
+        {
+          "id": "direct",
+          "label": "Resume / Direct link",
+          "votes": 0
+        }
+      ],
+      "voters": {}
+    }
+  ],
+  "graveyard": [
+    {
+      "id": "draft-devlens",
+      "name": "DevLens",
+      "lifespan": "live as tutorial",
+      "status": "PAUSED",
+      "icon": "terminal",
+      "journey": {
+        "spark": "Shipped a Visual HTML → DOM → Layout → Paint browser engine built from scratch.",
+        "peak": "Lovely to understand basics of the browser",
+        "failure": "Its not really a project , its more of tutorial to understand basics ",
+        "lesson": "learning how various processes come togther to pain stuff on browser , teaching how i can do this in next projects specially working with loading speed , re-renders ."
+      },
+      "fullStory": "Visual HTML → DOM → Layout → Paint browser engine built from scratch.",
+      "repoUrl": "https://lensdev.vercel.app/",
+      "mediaUrl": "/media/projects/devlens.png",
+      "respects": 0,
+      "isDraft": false,
+      "x": 4860,
+      "y": 3428,
+      "rotate": -1.5,
+      "seed": 960
+    },
+    {
+      "id": "draft-cli-brief",
+      "name": "cli-brief",
+      "lifespan": "archived",
+      "status": "EXPERIMENT",
+      "icon": "terminal",
+      "journey": {
+        "spark": "Open-source ai meeting-prep agent via Tavily + Playwright + Groq/Gemini.",
+        "peak": "helped to find the right people when we lack the right social information about the person in search through combination of brave searches , email finds and social life",
+        "failure": "stopped cause it lacked that perfectionalism , lot of people lacked that social presence to find the right folks so it got limited to people with good social presence and those could be find with just a gpt search .",
+        "lesson": "parsing results through different ai is not the right approach to narrow results , to get right results we need to process data at same time through multiple sub agents and than get conenctions between them and get the right results."
+      },
+      "fullStory": "Open-source AI meeting-prep agent via Tavily + Playwright + Groq/Gemini.",
+      "repoUrl": "https://github.com/CoderKavyaG/cli-brief",
+      "mediaUrl": "",
+      "respects": 0,
+      "isDraft": false,
+      "x": 5200,
+      "y": 3464,
+      "rotate": 2.1,
+      "seed": 961
+    },
+    {
+      "id": "draft-cac-url",
+      "name": "cac-url",
+      "lifespan": "archived",
+      "status": "SUNSET",
+      "icon": "link",
+      "journey": {
+        "spark": "URL shortener w/ QR codes, custom aliases & device-level analytics.",
+        "peak": "shipped it as my first project and what worked was the qr code generators of the urls , trackers of the url under just simple sign-in.",
+        "failure": "i shipped it with cac-url.vercel.app so every shortened link was also cac-url.vercel.app/124345 so rather than being a shorter link it turned out to be a huge link which made understood why url shorter majorily have short domain names.",
+        "lesson": "proper research , it was my first project so i didnot research much and just dived direclty "
+      },
+      "fullStory": "URL shortener w/ QR codes, custom aliases & device-level analytics.",
+      "repoUrl": "https://cac-url.vercel.app",
+      "mediaUrl": "",
+      "respects": 0,
+      "isDraft": false,
+      "x": 5540,
+      "y": 3448,
+      "rotate": -1.9,
+      "seed": 962
+    },
+    {
+      "id": "draft-co-date",
+      "name": "co-date",
+      "lifespan": "archived",
+      "status": "EXPERIMENT",
+      "icon": "calendar",
+      "journey": {
+        "spark": "Deterministic birthday → Earth lat/lng coordinate explorer.",
+        "peak": "just a fun project",
+        "failure": "couldnot get mathematics right , so most of bday dates landed inside oceon.",
+        "lesson": ""
+      },
+      "fullStory": "Deterministic birthday → Earth lat/lng coordinate explorer.",
+      "repoUrl": "https://co-date.vercel.app",
+      "mediaUrl": "/media/projects/co-date.png",
+      "respects": 0,
+      "isDraft": false,
+      "x": 4180,
+      "y": 3770,
+      "rotate": 1.8,
+      "seed": 963
+    },
+    {
+      "id": "draft-gridlock",
+      "name": "GRIDLOCK",
+      "lifespan": "archived",
+      "status": "FAILED",
+      "icon": "grid",
+      "journey": {
+        "spark": "Find games that matter — real community feedback.",
+        "peak": "started with idea why games donot have their own platforms like we have for movies like imdb so it was basically imdb for games and it was my first project with group ",
+        "failure": "never understood scale of the project and how much data we need to store and second it was dependent on foreign apis for the games data . Plus didnot have right knowledge how social media works as i wanted to tune in a social media for games inside it .",
+        "lesson": "learning how user interactions work when they left on wide field of feeds to interact with each other and content publically."
+      },
+      "fullStory": "Find games that matter — real community feedback.",
+      "repoUrl": "https://gridlock-cyan.vercel.app/",
+      "mediaUrl": "",
+      "respects": 9,
+      "isDraft": false,
+      "x": 4520,
+      "y": 3802,
+      "rotate": -1.5,
+      "seed": 964
+    }
+  ],
+  "armory": [
+    {
+      "id": "ts",
+      "name": "TypeScript",
+      "codename": "Katana",
+      "weaponClass": "FULL-STACK / CORE",
+      "icon": "ts",
+      "learnedAt": "100xDevs Cohort 3.0 & The Double.AI",
+      "usedIn": [
+        "Wakeup",
+        "Dakhbar",
+        "SyncSpace"
+      ],
+      "accent": "#2563eb"
+    },
+    {
+      "id": "next",
+      "name": "Next.js",
+      "codename": "Railgun",
+      "weaponClass": "FRONTEND",
+      "icon": "next",
+      "learnedAt": "Building Wakeup, Dakhbar & InTheBox",
+      "usedIn": [
+        "Wakeup",
+        "Dakhbar",
+        "InTheBox"
+      ],
+      "accent": "#141413"
+    },
+    {
+      "id": "node",
+      "name": "Node.js",
+      "codename": "Engine Wrench",
+      "weaponClass": "BACKEND",
+      "icon": "node",
+      "learnedAt": "100xDevs & Production @ The Double.AI",
+      "usedIn": [
+        "Wakeup",
+        "Drift-Chat",
+        "The Double.AI"
+      ],
+      "accent": "#15803d"
+    },
+    {
+      "id": "postgres",
+      "name": "PostgreSQL",
+      "codename": "Heavy Shield",
+      "weaponClass": "BACKEND",
+      "icon": "postgres",
+      "learnedAt": "Chitkara DBMS + Dakhbar",
+      "usedIn": [
+        "Dakhbar",
+        "Wakeup",
+        "SyncSpace"
+      ],
+      "accent": "#1d4ed8"
+    },
+    {
+      "id": "mongo",
+      "name": "MongoDB",
+      "codename": "War Drum",
+      "weaponClass": "BACKEND",
+      "icon": "mongo",
+      "learnedAt": "Production @ The Double.AI (persona & ledger docs)",
+      "usedIn": [
+        "The Double.AI"
+      ],
+      "accent": "#16a34a"
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "codename": "Flashbang",
+      "weaponClass": "SYSTEMS",
+      "icon": "redis",
+      "learnedAt": "100xDevs + BullMQ queues",
+      "usedIn": [
+        "Dakhbar",
+        "Wakeup"
+      ],
+      "accent": "#dc2626"
+    },
+    {
+      "id": "pgvector",
+      "name": "pgvector",
+      "codename": "Thermal Scope",
+      "weaponClass": "AI / DATA",
+      "icon": "pgvector",
+      "learnedAt": "First-Principles building Dakhbar v2",
+      "usedIn": [
+        "Dakhbar"
+      ],
+      "accent": "#ea580c"
+    },
+    {
+      "id": "yjs",
+      "name": "Yjs CRDT",
+      "codename": "Grappling Hook",
+      "weaponClass": "SYSTEMS",
+      "icon": "yjs",
+      "learnedAt": "CRDT papers + SyncSpace",
+      "usedIn": [
+        "SyncSpace"
+      ],
+      "accent": "#16a34a"
+    },
+    {
+      "id": "webrtc",
+      "name": "WebRTC",
+      "codename": "Comms Rig",
+      "weaponClass": "SYSTEMS",
+      "icon": "webrtc",
+      "learnedAt": "Building Drift-Chat P2P rooms",
+      "usedIn": [
+        "Drift-Chat",
+        "The Double.AI"
+      ],
+      "accent": "#0d9488"
+    },
+    {
+      "id": "razorpay",
+      "name": "Razorpay & PayPal",
+      "codename": "Vault Key",
+      "weaponClass": "PAYMENTS",
+      "icon": "razorpay",
+      "learnedAt": "Production @ The Double.AI (webhooks & payouts)",
+      "usedIn": [
+        "The Double.AI"
+      ],
+      "accent": "#0369a1"
+    },
+    {
+      "id": "composio",
+      "name": "Composio",
+      "codename": "Toolbelt",
+      "weaponClass": "AI / DATA",
+      "icon": "composio",
+      "learnedAt": "Production @ The Double.AI (Sheets & agent tools)",
+      "usedIn": [
+        "The Double.AI"
+      ],
+      "accent": "#9333ea"
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "codename": "Ammo Crate",
+      "weaponClass": "INFRA",
+      "icon": "docker",
+      "learnedAt": "100xDevs Cohort 3.0 & Self-Hosting Stacks",
+      "usedIn": [
+        "Dakhbar"
+      ],
+      "accent": "#0284c7"
+    }
+  ],
+  "siteSettings": {
+    "calUrl": "",
+    "coffeeVenue": "Chandigarh IRL / 15-min GMeet",
+    "timeSlots": [
+      "Weekday Eve IST",
+      "Weekend Morning",
+      "Flexible — email me"
+    ],
+    "githubUsername": "CoderKavyaG",
+    "githubPeakLabel": "↑ didn't sleep this week",
+    "githubBlankTooltip": "0 public commits — brainstroming",
+    "byteGreeting": "woof! i know kavya's projects, experience, blogs & coffee chats.",
+    "byteQuickPrompts": [
+      "Wakeup waitlist",
+      "Experience",
+      "Top projects"
+    ],
+    "byteCustomQa": [],
+    "pinLimit": 2,
+    "blockedWords": [
+      "shit",
+      "fuck",
+      "bitch",
+      "asshole"
+    ],
+    "breadcrumbs": [
+      {
+        "text": "this way for shipped code →",
+        "x": 3960,
+        "y": 2150,
+        "rotate": 1
+      },
+      {
+        "text": "← roles, receipts & lessons",
+        "x": 2050,
+        "y": 2330,
+        "rotate": -1
+      },
+      {
+        "text": "stories, essays & vlogs ↑",
+        "x": 2990,
+        "y": 1580,
+        "rotate": 1
+      },
+      {
+        "text": "lessons buried down here ↘",
+        "x": 4580,
+        "y": 3060,
+        "rotate": 2
+      },
+      {
+        "text": "drop a note or vote ↓",
+        "x": 3015,
+        "y": 3310,
+        "rotate": -2
+      },
+      {
+        "text": "camera roll & vinyl ↖",
+        "x": 1740,
+        "y": 1360,
+        "rotate": -3
+      }
+    ]
+  }
+}
