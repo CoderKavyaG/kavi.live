@@ -15,12 +15,22 @@ const DATA_DIR = path.join(process.cwd(), "data");
 const STORE_PATH = path.join(DATA_DIR, "board-store.json");
 const BACKUP_PATH = path.join(DATA_DIR, "board-store.backup.json");
 
-const url = (process.env.UPSTASH_REDIS_REST_URL || "").trim().replace(/\/+$/, "");
-const token = (process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
+const url = (
+  process.env.UPSTASH_REDIS_REST_URL ||
+  process.env.KV_REST_API_URL ||
+  ""
+)
+  .trim()
+  .replace(/\/+$/, "");
+const token = (
+  process.env.UPSTASH_REDIS_REST_TOKEN ||
+  process.env.KV_REST_API_TOKEN ||
+  ""
+).trim();
 
 if (!url || !token) {
   console.error(
-    "Missing UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN in environment."
+    "Missing UPSTASH_REDIS_REST_URL / KV_REST_API_URL or UPSTASH_REDIS_REST_TOKEN / KV_REST_API_TOKEN in environment."
   );
   process.exit(1);
 }
