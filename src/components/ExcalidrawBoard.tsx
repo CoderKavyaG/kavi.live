@@ -1549,9 +1549,9 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
                 style={{
                   left: minX,
                   top: Math.max(80, Math.min(minY, bandMinY) - 72),
-                  backgroundColor: darkMode ? "#1f2229" : "#fffef9",
-                  borderColor: darkMode ? "rgba(242,239,233,0.45)" : "#141413",
-                  color: darkMode ? "#f2efe9" : "#141413",
+                  backgroundColor: "var(--paper)",
+                  borderColor: "var(--ink)",
+                  color: "var(--ink)",
                 }}
               >
                 <TapeStrip rotate={-5} width={44} className="absolute -top-2.5 left-1/2 -translate-x-1/2" />
@@ -1563,16 +1563,10 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
                       type="button"
                       onClick={() => setStoryFilter(f)}
                       style={{
-                        backgroundColor: active
-                          ? darkMode ? "#f2efe9" : "#141413"
-                          : "transparent",
-                        color: active
-                          ? darkMode ? "#141413" : "#ffffff"
-                          : darkMode ? "#f2efe9" : "#141413",
+                        backgroundColor: active ? "var(--ink)" : "transparent",
+                        color: active ? "var(--bg-board)" : "var(--ink)",
                       }}
-                      className={`px-2 py-0.5 font-mono text-[10px] font-bold transition ${
-                        active ? "" : darkMode ? "hover:bg-white/15" : "hover:bg-[#fef9c3]"
-                      }`}
+                      className="px-2 py-0.5 font-mono text-[10px] font-bold transition hover:opacity-80"
                     >
                       {f}
                     </button>
@@ -2024,14 +2018,10 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
                 className="relative z-10 px-2 py-1 font-marker text-base sm:text-lg leading-none whitespace-nowrap transition-transform hover:scale-110"
                 style={{
                   color: active
-                    ? darkMode && z.color === "#141413"
-                      ? "#fde047"
-                      : darkMode && z.color === "#64748b"
-                        ? "#cbd5e1"
-                        : z.color
-                    : darkMode
-                      ? "#f2efe9"
-                      : "#141413",
+                    ? z.color === "#141413"
+                      ? "var(--ink)"
+                      : z.color
+                    : "var(--ink)",
                   textDecoration: active ? "underline" : "none",
                   textUnderlineOffset: "4px",
                 }}
