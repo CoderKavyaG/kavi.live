@@ -105,6 +105,10 @@ export function WhiteboardDog({
 
   const ask = async (q: string) => {
     if (!q.trim()) return;
+    const recentReplies = messages
+      .filter((m) => m.role === "dog")
+      .slice(-6)
+      .map((m) => m.text);
     setMessages((prev) => [...prev, { role: "user", text: q }]);
     setInput("");
     setBusy(true);
@@ -112,7 +116,7 @@ export function WhiteboardDog({
       const res = await fetch("/api/mascot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q }),
+        body: JSON.stringify({ question: q, recentReplies }),
       });
       const data = await res.json();
       setMessages((prev) => [
