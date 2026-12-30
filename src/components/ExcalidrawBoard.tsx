@@ -281,20 +281,19 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
   );
 
   useEffect(() => {
-    if (!initialData) {
-      fetch("/api/board", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (!data) return;
-          setLiveData((prev: any) => ({
-            ...prev,
-            ...data,
-            polaroids: Array.isArray(data.polaroids) ? data.polaroids : prev.polaroids,
-          }));
-          if (Array.isArray(data.guestNotes)) setGuestNotes(data.guestNotes);
-        })
-        .catch(() => {});
-    }
+    // Always fetch fresh live Redis data in the background so /admin edits reflect immediately!
+    fetch("/api/board", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setLiveData((prev: any) => ({
+          ...prev,
+          ...data,
+          polaroids: Array.isArray(data.polaroids) ? data.polaroids : prev.polaroids,
+        }));
+        if (Array.isArray(data.guestNotes)) setGuestNotes(data.guestNotes);
+      })
+      .catch(() => {});
     // Load visitor-specific pending notes so the author sees their own note on reload
     try {
       const vid = localStorage.getItem("kavi_visitor_id") || "";
@@ -2086,18 +2085,13 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
             if (e.target === e.currentTarget) setActiveFolder(null);
           }}
         >
-          <div className="w-full max-w-4xl max-h-[88vh] overflow-y-auto sleek-scroll bg-[#fffef9] text-[#141413] border-2 border-[#141413] shadow-[10px_10px_0_#141413] p-5 sm:p-6 space-y-4">
-            <div className="flex items-start justify-between gap-3 border-b-2 border-dashed border-[#141413]/25 pb-3">
-              <div>
-                <div className="font-mono text-[9.5px] uppercase tracking-widest text-[#9333ea] font-bold">
-                  life board · {activeFolder.tag || "folder"}
-                </div>
-                <h3 className="font-marker text-4xl leading-none mt-0.5">{activeFolder.name}</h3>
-              </div>
+          <div className="w-full max-w-4xl max-h-[88vh] overflow-y-auto sleek-scroll bg-[#f7f6f0] text-[#141413] border-2 border-[#141413] shadow-[10px_10px_0_#141413] p-5 sm:p-7 space-y-6">
+            <div className="flex items-center justify-between gap-3 border-b-2 border-dashed border-[#141413]/25 pb-3">
+              <h3 className="font-marker text-4xl leading-none">{activeFolder.name}</h3>
               <button
                 type="button"
                 onClick={() => setActiveFolder(null)}
-                className="px-3 py-1 border-2 border-[#141413] font-mono text-xs font-bold hover:bg-[#141413] hover:text-white"
+                className="px-3 py-1 border-2 border-[#141413] bg-white font-mono text-xs font-bold hover:bg-[#141413] hover:text-white"
               >
                 Close
               </button>
@@ -2107,15 +2101,24 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
                 No photos in this folder yet.
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {(activeFolder.images || []).map((img: any) => (
-                  <div key={img.id} className="bg-white p-2 pb-4 border-2 border-[#141413] shadow-[4px_4px_0_rgba(20,20,19,0.16)]">
-                    <img src={img.src} alt={img.caption || activeFolder.name} className="w-full aspect-square object-cover" />
-                    {img.caption && (
-                      <div className="font-marker text-xl text-center pt-2 leading-tight">{img.caption}</div>
-                    )}
-                  </div>
-                ))}
+              <div className="flex flex-wrap justify-center gap-6 sm:gap-8 py-4">
+                {(activeFolder.images || []).map((img: any, idx: number) => {
+                  const tilts = [-3.2, 2.4, -1.8, 3.1, -2.5, 1.9];
+                  const rot = tilts[idx % tilts.length];
+                  return (
+                    <div
+                      key={img.id}
+                      style={{ transform: `rotate(${rot}deg)` }}
+                      className="relative w-56 sm:w-64 bg-white p-2.5 pb-9 border-2 border-[#141413] shadow-[5px_7px_0_rgba(20,20,19,0.2)] transition-transform duration-200 hover:scale-105 hover:rotate-0 hover:z-20"
+                    >
+                      <TapeStrip rotate={rot * -2} width={54} className="absolute -top-3 left-1/2 -translate-x-1/2 z-20" />
+                      <img src={img.src} alt={img.caption || activeFolder.name} className="w-full aspect-square object-cover" />
+                      {img.caption && (
+                        <div className="font-marker text-xl text-center pt-2.5 leading-tight text-[#141413]">{img.caption}</div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

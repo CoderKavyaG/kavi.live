@@ -365,18 +365,19 @@ export function TechArmory({
         })}
       </div>
 
-      {/* Clean Spec Popover — Tech Name + Used In */}
+      {/* Clean Warm Paper Note Popover — Tech Name + Used In */}
       {active && (
         <div
           data-clickable="true"
-          className="absolute bottom-[calc(100%+14px)] left-4 right-4 sm:left-auto sm:right-6 sm:w-[340px] z-30 bg-[#18181b] text-white border-2 border-[#141413] p-4 shadow-[6px_6px_0_#dc2626] rotate-[0.6deg]"
+          className="absolute bottom-[calc(100%+14px)] left-4 right-4 sm:left-auto sm:right-6 sm:w-[320px] z-30 bg-[#fffef9] text-[#141413] border-2 border-[#141413] p-4 shadow-[5px_5px_0_rgba(20,20,19,0.22)] rotate-[0.6deg]"
         >
-          <div className="flex items-start justify-between gap-2 pb-2 border-b border-white/15">
+          <TapeStrip rotate={-5} width={52} className="absolute -top-2.5 left-6 z-20" />
+          <div className="flex items-start justify-between gap-2 pb-2 border-b border-dashed border-[#141413]/20">
             <div>
-              <div className="font-mono text-[9px] uppercase tracking-widest text-[#fde047]">
+              <div className="font-mono text-[9px] uppercase tracking-widest font-bold" style={{ color: active.accent }}>
                 {active.weaponClass}
               </div>
-              <div className="font-marker text-2xl leading-tight">
+              <div className="font-marker text-2xl leading-tight text-[#141413]">
                 {active.name}
               </div>
             </div>
@@ -384,7 +385,7 @@ export function TechArmory({
               <button
                 type="button"
                 onClick={() => setSelectedId(null)}
-                className="w-5 h-5 border border-white/40 flex items-center justify-center hover:bg-white hover:text-black"
+                className="w-5 h-5 border border-[#141413]/40 flex items-center justify-center hover:bg-[#141413] hover:text-white"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -392,7 +393,7 @@ export function TechArmory({
           </div>
 
           <div className="pt-2.5 text-xs">
-            <div className="font-mono text-[9px] uppercase text-white/50 mb-1.5">
+            <div className="font-mono text-[9px] uppercase text-[#141413]/50 mb-1.5">
               Used In:
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -404,7 +405,7 @@ export function TechArmory({
                     e.stopPropagation();
                     onJump?.(u);
                   }}
-                  className="px-2 py-0.5 bg-[#fef08a] text-[#141413] font-mono text-[10px] font-bold hover:bg-rose-400 hover:text-white transition"
+                  className="px-2 py-0.5 bg-[#fef9c3] text-[#141413] border border-[#141413] font-mono text-[10px] font-bold hover:bg-[#141413] hover:text-white transition"
                 >
                   {u.label} →
                 </button>

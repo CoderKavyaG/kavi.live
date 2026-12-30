@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, ExternalLink, Film, Play } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Play } from "lucide-react";
 import { TapeStrip } from "./BoardProps";
 import { RoughBox } from "./RoughPrimitives";
 
@@ -107,17 +107,14 @@ export function RichSocialCard({ s }: { s: SocialItem }) {
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/45" />
 
-            <div className="relative z-10 p-2.5 flex items-center justify-between text-[9px] font-mono">
-              <span className="px-1.5 py-0.5 bg-rose-600/90 text-white font-bold inline-flex items-center gap-1 rounded-sm">
-                <Film className="w-2.5 h-2.5" /> {s.kind}
-              </span>
+            <div className="relative z-10 p-2.5 flex items-center justify-end text-[9px] font-mono">
               <a
                 href={s.url}
                 target="_blank"
                 rel="noreferrer"
                 onClick={(e) => e.stopPropagation()}
                 className="p-1 bg-black/55 rounded hover:bg-white hover:text-black transition"
-                title="Open on Instagram / YouTube"
+                title="Open post"
               >
                 <ExternalLink className="w-2.5 h-2.5" />
               </a>
@@ -195,12 +192,11 @@ export function RichSocialCard({ s }: { s: SocialItem }) {
       ) : (
         <div className="relative z-10 flex flex-col justify-between h-full gap-2">
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between font-mono text-[9px]">
-              <span className="font-bold uppercase px-1.5 py-0.5 text-white rounded-sm" style={{ backgroundColor: accent }}>
-                {isX ? "𝕏 @goelsahhab" : s.kind}
-              </span>
-              {s.date && <span className="text-[#141413]/45">{s.date}</span>}
-            </div>
+            {s.date && (
+              <div className="flex items-center justify-end font-mono text-[9px]">
+                <span className="text-[#141413]/45">{s.date}</span>
+              </div>
+            )}
             <div className="font-marker text-2xl leading-tight text-[#141413] line-clamp-2">
               {s.title}
             </div>
