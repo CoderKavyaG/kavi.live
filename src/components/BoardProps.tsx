@@ -232,6 +232,14 @@ export function LightbulbDoodle({
         />
       </svg>
 
+      {/* Subtle resting cue */}
+      <span
+        className="pointer-events-none font-mono text-[8.5px] -mt-2 opacity-50 group-hover:opacity-100 transition-opacity whitespace-nowrap"
+        style={{ color: strokeInk }}
+      >
+        {darkMode ? "lights" : "pull"}
+      </span>
+
       {/* Hover hint */}
       <span
         className={`absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 font-marker text-base leading-none border pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity -rotate-2 ${

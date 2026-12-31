@@ -51,6 +51,22 @@ body {
   transition: background-color 0.16s ease, color 0.16s ease;
 }
 
+/* Frame-0 portrait mobile vs desktop shell switch (zero Slow-4G desktop flash!) */
+.kavi-mobile-shell {
+  display: none;
+}
+.kavi-desktop-shell {
+  display: block;
+}
+@media (max-width: 767px) and (orientation: portrait), (max-width: 600px) {
+  .kavi-mobile-shell {
+    display: block;
+  }
+  .kavi-desktop-shell {
+    display: none !important;
+  }
+}
+
 /* Infinite viewport dot-grid driven by rAF camera position (zero white edges when zooming/panning!) */
 .infinite-viewport-grid {
   background-color: var(--bg-board);

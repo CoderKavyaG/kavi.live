@@ -253,7 +253,7 @@ export function GraveyardMarkerPreview({
           </span>
 
           {hasNotes && (
-            <span className="relative z-10 mt-1 font-mono text-[7.5px] uppercase tracking-wider opacity-55 group-hover:opacity-100 transition-opacity">
+            <span className="relative z-10 mt-1 font-mono text-[8.5px] font-semibold uppercase tracking-wider opacity-75 group-hover:opacity-100 transition-opacity">
               click for autopsy →
             </span>
           )}

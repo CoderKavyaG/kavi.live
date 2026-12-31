@@ -186,7 +186,16 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
   const [isLandscapePhone, setIsLandscapePhone] = useState(false);
   const [forceList, setForceList] = useState(false);
   const [forceCanvas, setForceCanvas] = useState(false);
+  const [emailCopied, setEmailCopied] = useState(false);
   const hasMountedCameraRef = useRef(false);
+  const warmedUrlsRef = useRef<Set<string>>(new Set());
+
+  const warmProjectUrl = useCallback((url?: string) => {
+    if (!url || !/^https?:\/\//i.test(url)) return;
+    if (warmedUrlsRef.current.has(url)) return;
+    warmedUrlsRef.current.add(url);
+    fetch(url, { mode: "no-cors" }).catch(() => {});
+  }, []);
 
   const fitHeroCamera = useCallback(() => {
     const w = window.innerWidth;
@@ -194,11 +203,12 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
     const landscapePhone = w >= 560 && h <= 540 && w > h;
     if (landscapePhone) {
       // Hero spans roughly x: 2680..3660 (w=980), y: 2110..2640 (h=530)
-      const zoom = Math.max(0.45, Math.min(0.88, Math.min((w - 56) / 980, (h - 86) / 530)));
+      // Reserve extra bottom clearance so the marker-tray never overlaps `cv ↗`
+      const zoom = Math.max(0.44, Math.min(0.84, Math.min((w - 64) / 980, (h - 118) / 530)));
       cam.current.x = 3175;
       cam.current.tx = 3175;
-      cam.current.y = 2380;
-      cam.current.ty = 2380;
+      cam.current.y = 2435;
+      cam.current.ty = 2435;
       cam.current.zoom = zoom;
       cam.current.tz = zoom;
     } else if (w < 768) {
@@ -910,7 +920,36 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
   }
 
   return (
-    <div ref={shakeRef} className="fixed inset-0 overflow-hidden bg-[var(--bg-board)] text-[var(--ink)] no-select">
+    <>
+      {/* Frame-0 CSS-gated Portrait Mobile shell (zero Slow-4G desktop flash!) */}
+      <div className="kavi-mobile-shell">
+        <MobileBoard
+          data={liveData}
+          darkMode={darkMode}
+          onToggleTheme={toggleTheme}
+          onOpenCanvasMap={() => {
+            setForceList(false);
+            setForceCanvas(true);
+          }}
+          guestNotes={guestNotes}
+          onPinnedPublic={(notes) => setGuestNotes(notes)}
+          onRespectGraveyard={async (id) => {
+            try {
+              const res = await fetch("/api/graveyard/respects", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id }),
+              });
+              const json = await res.json();
+              if (res.ok && Array.isArray(json.graveyard)) {
+                setLiveData((prev: any) => ({ ...prev, graveyard: json.graveyard }));
+              }
+            } catch {}
+          }}
+        />
+      </div>
+
+      <div ref={shakeRef} className="kavi-desktop-shell fixed inset-0 overflow-hidden bg-[var(--bg-board)] text-[var(--ink)] no-select">
       <style jsx>{`
         @keyframes recBlink {
           0%, 49% { opacity: 1; }
@@ -1153,6 +1192,30 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
             <span className="relative z-10">sticky note</span>
           </button>
 
+          {liveData.profile?.email && (
+            <button
+              type="button"
+              data-clickable="true"
+              onClick={() => {
+                navigator.clipboard?.writeText(liveData.profile.email).catch(() => {});
+                setEmailCopied(true);
+                window.setTimeout(() => setEmailCopied(false), 1800);
+              }}
+              className="absolute px-2.5 py-1 border border-dashed font-mono text-[9.5px] font-bold hover:opacity-100 opacity-75 transition"
+              style={{
+                left: 3488,
+                top: 2568,
+                transform: "rotate(-1.8deg)",
+                backgroundColor: emailCopied ? "#dcfce7" : "var(--paper)",
+                color: emailCopied ? "#14532d" : "var(--ink)",
+                borderColor: emailCopied ? "#16a34a" : "var(--ink)",
+              }}
+              title={`Copy ${liveData.profile.email}`}
+            >
+              {emailCopied ? "copied ✓" : "copy email"}
+            </button>
+          )}
+
           {/* ──────────────────────────────────────────
               THE DRY-ERASE GITHUB MARKER TALLY WALL
               (pulled cleanly clear of Drift-Chat!)
@@ -1318,7 +1381,11 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
           {(layout.projects as any[]).map((p: any) => (
             <div
               key={p.id}
-              onMouseEnter={() => setHoveredNodeId(p.id)}
+              onMouseEnter={() => {
+                setHoveredNodeId(p.id);
+                warmProjectUrl(p.url);
+              }}
+              onFocus={() => warmProjectUrl(p.url)}
               onMouseLeave={() => setHoveredNodeId(null)}
               className="absolute group"
               style={{
@@ -2090,6 +2157,7 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }

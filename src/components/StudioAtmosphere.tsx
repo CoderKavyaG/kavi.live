@@ -297,12 +297,15 @@ export function StudioAtmosphere({
         ))}
       </svg>
 
-      {/* Real Anonymous Orbiting Visitor Dots (ZERO fake counts!) */}
+      {/* Real Anonymous Orbiting Visitor Dots (strictly along outer safe ring outside Home!) */}
       {others.map((ov, i) => {
+        const isHome = ov.zone === "home" || ov.zone === "center";
         const base = ZONE_ANCHORS[ov.zone] || ZONE_ANCHORS.home;
-        const angle = (i * 1.9) % (Math.PI * 2);
-        const px = base.x + Math.cos(angle) * 260;
-        const py = base.y + Math.sin(angle) * 190;
+        const angle = (i * 1.45 + 0.65) % (Math.PI * 2);
+        const rx = isHome ? 610 : 310;
+        const ry = isHome ? 360 : 220;
+        const px = base.x + Math.cos(angle) * rx;
+        const py = base.y + Math.sin(angle) * ry;
         return (
           <div
             key={`${ov.zone}-${i}`}

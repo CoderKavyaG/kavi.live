@@ -187,6 +187,9 @@ export function InteractiveCoffee({
             />
           )}
         </svg>
+        <span className="pointer-events-none block font-mono text-[8.5px] -mt-3 text-center opacity-55 group-hover:opacity-100 transition-opacity whitespace-nowrap text-[var(--ink)]">
+          coffee?
+        </span>
       </button>
 
       {/* Casual Coaster Prompt */}
