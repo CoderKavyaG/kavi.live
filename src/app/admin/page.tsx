@@ -38,6 +38,7 @@ type TabId =
   | "polls"
   | "desk"
   | "widgets"
+  | "sponsors"
   | "settings"
   | "inbox";
 
@@ -354,6 +355,10 @@ export default function AdminStudioPage() {
     { id: "polls", label: `Board & Polls (${(store.polls || []).length})` },
     { id: "desk", label: `Books & Vinyl (${(store.bookshelf || []).length}/${(store.tracks || []).length})` },
     { id: "widgets", label: `Widgets (${store.widgets.length})` },
+    {
+      id: "sponsors",
+      label: `Sponsors (${(store.sponsors || []).length})`,
+    },
     { id: "settings", label: "Settings" },
     { id: "inbox", label: `Inbox${unread ? ` (${unread})` : ""}` },
   ];
@@ -2279,6 +2284,294 @@ export default function AdminStudioPage() {
                       </button>
                     </div>
                   </div>
+                </div>
+              )}
+            </section>
+          );
+        })()}
+
+        {/* SPONSORS & SUPPORT CORNER (MANUAL EDITOR) */}
+        {tab === "sponsors" && (() => {
+          const sponsors = Array.isArray(store.sponsors) ? store.sponsors : [];
+          const ss = store.siteSettings || {};
+          const supportMenu =
+            Array.isArray(ss.supportMenu) && ss.supportMenu.length > 0
+              ? ss.supportMenu
+              : [
+                  {
+                    id: "sup-coffee",
+                    title: "a coffee",
+                    priceLabel: "₹200",
+                    note: "late-night build & debugging fuel",
+                    icon: "/media/support/coffee.png",
+                    url: "",
+                  },
+                  {
+                    id: "sup-bluetick",
+                    title: "x blue tick",
+                    priceLabel: "~₹759/mo",
+                    note: "help keep @goelsahhab verified",
+                    icon: "/media/support/blue-tick.png",
+                    url: "",
+                  },
+                  {
+                    id: "sup-back",
+                    title: "back a build",
+                    priceLabel: "₹2,500+",
+                    note: "get your name, link & note pinned right here",
+                    icon: "/media/support/star-pin.png",
+                    url: "",
+                  },
+                ];
+          const patchSettings = (patch: Record<string, any>) =>
+            setStore({ ...store, siteSettings: { ...ss, ...patch } });
+          const updateMenu = (idx: number, patch: Record<string, any>) => {
+            const next = supportMenu.map((m: any, i: number) =>
+              i === idx ? { ...m, ...patch } : m
+            );
+            patchSettings({ supportMenu: next });
+          };
+          const updateSponsor = (id: string, patch: Record<string, any>) =>
+            setStore({
+              ...store,
+              sponsors: sponsors.map((sp: any) => (sp.id === id ? { ...sp, ...patch } : sp)),
+            });
+          const removeSponsor = (id: string) =>
+            setStore({
+              ...store,
+              sponsors: sponsors.filter((sp: any) => sp.id !== id),
+            });
+          const moveSponsor = (idx: number, dir: -1 | 1) => {
+            const target = idx + dir;
+            if (target < 0 || target >= sponsors.length) return;
+            const next = [...sponsors];
+            [next[idx], next[target]] = [next[target], next[idx]];
+            setStore({ ...store, sponsors: next });
+          };
+          const addSponsor = () => {
+            setStore({
+              ...store,
+              sponsors: [
+                ...sponsors,
+                {
+                  id: `sp-${Date.now().toString(36)}`,
+                  name: "",
+                  url: "",
+                  note: "",
+                  logoUrl: "",
+                  active: true,
+                  createdAt: new Date().toISOString(),
+                },
+              ],
+            });
+          };
+
+          return (
+            <section className="space-y-5">
+              {/* Support Corner Copy & BMC URL */}
+              <div className="bg-white border-2 border-[#141413] p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-marker text-2xl">Support Corner &amp; Buy Me a Coffee</div>
+                  <button
+                    type="button"
+                    onClick={addSponsor}
+                    className="px-3 py-1.5 bg-[#fef9c3] border border-[#141413] font-mono text-xs font-bold inline-flex items-center gap-1 hover:bg-[#fde047]"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Sponsor
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-mono text-[10px] uppercase text-[#141413]/55">
+                      Headline
+                    </label>
+                    <input
+                      value={ss.supportHeadline ?? "fuel the whiteboard"}
+                      onChange={(e) => patchSettings({ supportHeadline: e.target.value })}
+                      placeholder="fuel the whiteboard"
+                      className="w-full px-2.5 py-1.5 border border-[#141413] font-mono text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-mono text-[10px] uppercase text-[#141413]/55">
+                      Buy Me a Coffee URL
+                    </label>
+                    <input
+                      value={ss.bmcUrl ?? "https://buymeacoffee.com/goelsahhab"}
+                      onChange={(e) => patchSettings({ bmcUrl: e.target.value })}
+                      placeholder="https://buymeacoffee.com/goelsahhab"
+                      className="w-full px-2.5 py-1.5 border border-[#141413] font-mono text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-mono text-[10px] uppercase text-[#141413]/55">
+                    Subcopy
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={
+                      ss.supportSubcopy ??
+                      "built nights, shipped publicly — chip in a coffee, help cover my X blue tick, or back a build & i'll pin you right here."
+                    }
+                    onChange={(e) => patchSettings({ supportSubcopy: e.target.value })}
+                    className="w-full px-2.5 py-1.5 border border-[#141413] font-mono text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* 3 Editable Support Menu Perk Cards */}
+              <div className="bg-white border-2 border-[#141413] p-5 space-y-3">
+                <div className="font-marker text-2xl">Support Menu (3 Sticker Cards)</div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {supportMenu.map((item: any, idx: number) => (
+                    <div
+                      key={item.id || idx}
+                      className="p-3 border border-dashed border-[#141413]/40 bg-[#fafaf7] space-y-2"
+                    >
+                      <div className="font-mono text-[10px] font-bold uppercase opacity-60">
+                        Perk #{idx + 1}
+                      </div>
+                      <input
+                        value={item.title || ""}
+                        onChange={(e) => updateMenu(idx, { title: e.target.value })}
+                        placeholder="Title (e.g. a coffee)"
+                        className="w-full px-2 py-1 border border-[#141413] font-mono text-xs bg-white"
+                      />
+                      <input
+                        value={item.priceLabel || ""}
+                        onChange={(e) => updateMenu(idx, { priceLabel: e.target.value })}
+                        placeholder={
+                          item.id === "sup-bluetick"
+                            ? "verify exact X web vs. app billing & GST on your account"
+                            : "Price label (e.g. ₹200)"
+                        }
+                        title={
+                          item.id === "sup-bluetick"
+                            ? "verify exact X web vs. app billing & GST on your account"
+                            : undefined
+                        }
+                        className="w-full px-2 py-1 border border-[#141413] font-mono text-xs bg-white"
+                      />
+                      <textarea
+                        rows={2}
+                        value={item.note || ""}
+                        onChange={(e) => updateMenu(idx, { note: e.target.value })}
+                        placeholder="1-line note"
+                        className="w-full px-2 py-1 border border-[#141413]/70 font-mono text-[11px] bg-white"
+                      />
+                      <input
+                        value={item.icon || ""}
+                        onChange={(e) => updateMenu(idx, { icon: e.target.value })}
+                        placeholder="/media/support/coffee.png"
+                        className="w-full px-2 py-1 border border-[#141413]/60 font-mono text-[10.5px] bg-white"
+                      />
+                      <input
+                        value={item.url || ""}
+                        onChange={(e) => updateMenu(idx, { url: e.target.value })}
+                        placeholder="Optional URL (defaults to BMC URL)"
+                        className="w-full px-2 py-1 border border-[#141413]/60 font-mono text-[10.5px] bg-white"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Manual Pinned Supporters List */}
+              {sponsors.length === 0 ? (
+                <div className="bg-white border-2 border-dashed border-[#141413]/35 p-8 text-center font-mono text-xs text-[#141413]/60">
+                  No sponsors yet. Click <strong>+ Add Sponsor</strong> whenever someone supports you.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {sponsors.map((sp: any, idx: number) => (
+                    <div key={sp.id} className="bg-white border-2 border-[#141413] p-4 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="inline-flex items-center gap-2 font-mono text-[11px] font-bold cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={sp.active !== false}
+                            onChange={(e) => updateSponsor(sp.id, { active: e.target.checked })}
+                            className="w-3.5 h-3.5 accent-[#141413]"
+                          />
+                          Show on site
+                        </label>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => moveSponsor(idx, -1)}
+                            disabled={idx === 0}
+                            className="px-2 py-0.5 border border-[#141413]/40 font-mono text-xs disabled:opacity-30 hover:bg-black/5"
+                            title="Move up"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveSponsor(idx, 1)}
+                            disabled={idx === sponsors.length - 1}
+                            className="px-2 py-0.5 border border-[#141413]/40 font-mono text-xs disabled:opacity-30 hover:bg-black/5"
+                            title="Move down"
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeSponsor(sp.id)}
+                            className="p-1 border border-[#141413]/40 text-[#dc2626] hover:bg-[#fee2e2]"
+                            title="Delete sponsor"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input
+                          value={sp.name || ""}
+                          onChange={(e) => updateSponsor(sp.id, { name: e.target.value })}
+                          placeholder="Name (required)"
+                          className="px-2.5 py-1.5 border border-[#141413] font-mono text-xs"
+                        />
+                        <input
+                          value={sp.url || ""}
+                          onChange={(e) => updateSponsor(sp.id, { url: e.target.value })}
+                          placeholder="Link URL (optional)"
+                          className="px-2.5 py-1.5 border border-[#141413] font-mono text-xs"
+                        />
+                      </div>
+
+                      <input
+                        value={sp.note || ""}
+                        onChange={(e) => updateSponsor(sp.id, { note: e.target.value })}
+                        placeholder="Short note / tagline (optional)"
+                        className="w-full px-2.5 py-1.5 border border-[#141413] font-mono text-xs"
+                      />
+
+                      <div className="flex items-center gap-2">
+                        {sp.logoUrl && (
+                          <img
+                            src={sp.logoUrl}
+                            alt={sp.name || "logo"}
+                            className="w-8 h-8 rounded-full object-cover border border-[#141413]/40 shrink-0"
+                          />
+                        )}
+                        <input
+                          value={sp.logoUrl || ""}
+                          onChange={(e) => updateSponsor(sp.id, { logoUrl: e.target.value })}
+                          placeholder="Logo / Avatar URL (optional)"
+                          className="flex-1 px-2.5 py-1.5 border border-[#141413]/60 font-mono text-[11px]"
+                        />
+                        <UploadButton
+                          accept="image/*"
+                          label="Upload"
+                          onUploaded={(url) => updateSponsor(sp.id, { logoUrl: url })}
+                        />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </section>

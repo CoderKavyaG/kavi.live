@@ -8,21 +8,9 @@ interface OtherVisitor {
   label: string;
 }
 
-const ZONE_ANCHORS: Record<string, { x: number; y: number }> = {
-  home: { x: 3180, y: 2380 },
-  center: { x: 3180, y: 2380 },
-  experience: { x: 1190, y: 2420 },
-  projects: { x: 5230, y: 1960 },
-  graveyard: { x: 5250, y: 3980 },
-  blogs: { x: 2940, y: 825 },
-  photos: { x: 1230, y: 1180 },
-  socials: { x: 1110, y: 4040 },
-  contact: { x: 3180, y: 3980 },
-};
-
 /**
  * Lightweight 4-corner studio props, open-void micro-artifacts,
- * slow revolving orbital doodle ring, and honest real-visitor presence dots.
+ * slow revolving orbital doodle ring, and honest real-visitor count.
  */
 export function StudioAtmosphere({
   darkMode,
@@ -297,47 +285,22 @@ export function StudioAtmosphere({
         ))}
       </svg>
 
-      {/* Real Anonymous Orbiting Visitor Dots (strictly along outer safe ring outside Home!) */}
-      {others.map((ov, i) => {
-        const isHome = ov.zone === "home" || ov.zone === "center";
-        const base = ZONE_ANCHORS[ov.zone] || ZONE_ANCHORS.home;
-        const angle = (i * 1.45 + 0.65) % (Math.PI * 2);
-        const rx = isHome ? 610 : 310;
-        const ry = isHome ? 360 : 220;
-        const px = base.x + Math.cos(angle) * rx;
-        const py = base.y + Math.sin(angle) * ry;
-        return (
-          <div
-            key={`${ov.zone}-${i}`}
-            className="visitor-drift pointer-events-none absolute z-30 flex items-center gap-1.5"
-            style={{ left: px, top: py }}
-          >
-            <span className="w-2.5 h-2.5 rounded-full bg-[#22c55e] border border-[#141413] shadow" />
-            <span
-              className="px-2 py-0.5 font-mono text-[9px] border shadow-sm whitespace-nowrap"
-              style={{
-                backgroundColor: darkMode ? "#1f2229" : "#fffef9",
-                color: ink,
-                borderColor: darkMode ? "rgba(242,239,233,0.35)" : "#141413",
-              }}
-            >
-              {ov.label}
-            </span>
-          </div>
-        );
-      })}
-
-      {/* Small Desktop Colophon Seal near Home */}
+      {/* Quiet Colophon Seal near Home — includes subtle visible semantic h1 & honest visitor count */}
       <div
-        className="pointer-events-none absolute flex items-center gap-2 opacity-60"
+        className="pointer-events-none absolute flex items-center gap-2 opacity-65"
         style={{ left: 2815, top: 2635, transform: "rotate(-1.2deg)" }}
       >
         <KaviEmblem size={24} darkMode={darkMode} />
-        <span className="font-mono text-[9.5px]" style={{ color: ink }}>
-          {others.length > 0
-            ? `drawn & shipped by kavi · ${others.length + 1} wandering`
-            : "drawn & shipped by kavi · just you + byte wandering"}
-        </span>
+        <div className="flex flex-col leading-tight" style={{ color: ink }}>
+          <h1 className="font-mono text-[10px] font-semibold tracking-tight m-0 p-0">
+            Kavya Goel (kavi) — Product Engineer
+          </h1>
+          <span className="font-mono text-[9px] opacity-75">
+            {others.length > 0
+              ? `${others.length + 1} wandering · live`
+              : "just you + byte wandering · live"}
+          </span>
+        </div>
       </div>
     </>
   );

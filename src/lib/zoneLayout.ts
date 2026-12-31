@@ -285,6 +285,7 @@ export interface ComputedBoardLayout {
   guestNotes: BoxItem[];
   graveyardOrigin: { x: number; y: number };
   graveyardSize: { width: number; height: number };
+  sponsorOrigin: { x: number; y: number };
   bounds: BBox;
   reflowedZones: string[];
 }
@@ -403,6 +404,7 @@ export function computeBoardLayout(data: {
   const graveLayout = computeGraveyardLayout(data.graveyardCount ?? 5);
   const graveX = 4560;
   const graveY = Math.max(3680, Math.round(projRes.bbox.maxY + 260));
+  const sponsorOrigin = { x: 3740, y: 3820 };
 
   // Final union bounds across all zones + fixed studio props
   const allBoxes: BBox[] = [
@@ -413,6 +415,7 @@ export function computeBoardLayout(data: {
     { minX: 3945, minY: 2860, maxX: 4495, maxY: 3140, w: 550, h: 280 }, // GitHub Tally
     { minX: 1920, minY: 3180, maxX: 2540, maxY: 3580, w: 620, h: 400 }, // Armory
     { minX: 2820, minY: 3760, maxX: 3520, maxY: 4320, w: 700, h: 560 }, // Community Board
+    { minX: sponsorOrigin.x, minY: sponsorOrigin.y, maxX: sponsorOrigin.x + 680, maxY: sponsorOrigin.y + 420, w: 680, h: 420 }, // Support Corner
     {
       minX: graveX - 120,
       minY: graveY - 100,
@@ -449,6 +452,7 @@ export function computeBoardLayout(data: {
     guestNotes: gnRes.items,
     graveyardOrigin: { x: graveX, y: graveY },
     graveyardSize: { width: graveLayout.width, height: graveLayout.height },
+    sponsorOrigin,
     bounds,
     reflowedZones,
   };

@@ -6,7 +6,8 @@ export type BoardZoneKey =
   | "blogs"
   | "photos"
   | "socials"
-  | "contact";
+  | "contact"
+  | "sponsors";
 
 export interface ScatteredProject {
   id: string;
@@ -134,6 +135,7 @@ export const ZONES: Record<
   photos: { label: "life", hash: "photos", x: 1230, y: 1180, zoom: 0.72, color: "#9333ea" },
   socials: { label: "socials", hash: "socials", x: 1110, y: 4040, zoom: 0.76, color: "#2563eb" },
   contact: { label: "note", hash: "contact", x: 3180, y: 3980, zoom: 0.85, color: "#dc2626" },
+  sponsors: { label: "support", hash: "support", x: 4070, y: 4030, zoom: 0.9, color: "#d97706" },
 };
 
 export const PROFILE = {

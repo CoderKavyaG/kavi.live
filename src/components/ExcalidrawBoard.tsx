@@ -24,6 +24,7 @@ import {
   DEFAULT_TRACKS,
 } from "@/data/studioObjects";
 import { ProjectGraveyard } from "./ProjectGraveyard";
+import { SponsorDistrict } from "./SponsorDistrict";
 import type { GraveyardItem } from "@/lib/store";
 import { RoughBoardScribbles, RoughBox } from "./RoughPrimitives";
 import type { ArrowSpec } from "./RoughPrimitives";
@@ -1126,7 +1127,7 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
           )}
 
           {/* Interactive Pull-Chain Lightbulb — Flips Whiteboard ↔ Chalkboard! */}
-          <div className="absolute z-30" style={{ left: 3530, top: 2212 }}>
+          <div className="absolute z-30" style={{ left: 3566, top: 2205 }}>
             <LightbulbDoodle darkMode={darkMode} onToggle={toggleTheme} />
           </div>
 
@@ -1968,6 +1969,18 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
           <div className="absolute flex flex-col gap-3 w-[235px]" style={{ left: 2495, top: 3882 }}>
             <StickyCurl title="obsessed with" text={(liveData.obsessedLately || OBSESSED_LATELY).slice(0, 2).join(" · ")} color="#fef08a" rotate={2.8} />
             <StickyCurl text={(liveData.obsessedLately || OBSESSED_LATELY).slice(2).join(" · ")} color="#dcfce7" rotate={-2.5} />
+          </div>
+
+          {/* Compact Supporters & Coffee Card — clear of Community Board & Graveyard */}
+          <div
+            className="absolute z-20"
+            style={{ left: layout.sponsorOrigin.x, top: layout.sponsorOrigin.y }}
+          >
+            <SponsorDistrict
+              sponsors={liveData.sponsors}
+              siteSettings={liveData.siteSettings}
+              darkMode={darkMode}
+            />
           </div>
 
           {/* Custom Excalidraw Widgets from /admin */}

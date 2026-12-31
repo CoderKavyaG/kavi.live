@@ -232,9 +232,9 @@ export function LightbulbDoodle({
         />
       </svg>
 
-      {/* Subtle resting cue */}
+      {/* Subtle resting cue placed cleanly beside the cord so it never touches introNote */}
       <span
-        className="pointer-events-none font-mono text-[8.5px] -mt-2 opacity-50 group-hover:opacity-100 transition-opacity whitespace-nowrap"
+        className="pointer-events-none absolute top-[68px] left-[48px] font-mono text-[8.5px] opacity-60 group-hover:opacity-100 transition-opacity whitespace-nowrap"
         style={{ color: strokeInk }}
       >
         {darkMode ? "lights" : "pull"}

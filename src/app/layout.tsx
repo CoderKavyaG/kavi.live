@@ -24,7 +24,7 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://kavi.live"),
   title: {
-    default: "kavi",
+    default: "Kavya Goel (kavi) — Product Engineer",
     template: "%s · kavi",
   },
   description:
@@ -57,15 +57,15 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://kavi.live",
     siteName: "kavi",
-    title: "kavi",
-    description: "product engineer · living whiteboard",
-    images: [{ url: "/og-card.png?v=2", width: 1200, height: 630, alt: "kavi — product engineer" }],
+    title: "Kavya Goel (kavi) — Product Engineer",
+    description: "Product engineer building backends, local-first tools, AI workflows, essays & vlogs.",
+    images: [{ url: "/og-card.png?v=2", width: 1200, height: 630, alt: "Kavya Goel (kavi) — Product Engineer" }],
   },
   twitter: {
     card: "summary_large_image",
     creator: "@goelsahhab",
-    title: "kavi",
-    description: "product engineer · living whiteboard",
+    title: "Kavya Goel (kavi) — Product Engineer",
+    description: "Product engineer building backends, local-first tools, AI workflows, essays & vlogs.",
     images: ["/og-card.png?v=2"],
   },
 };

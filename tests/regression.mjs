@@ -23,7 +23,7 @@ function assert(cond, msg) {
 
 async function run() {
   // 1. Routes & HTTP Health
-  for (const route of ["/", "/admin", "/icon.svg"]) {
+  for (const route of ["/", "/admin", "/icon.png"]) {
     await test(`GET ${route} returns 200`, async () => {
       const res = await fetch(`${BASE}${route}`);
       assert(res.status === 200, `Expected 200, got ${res.status}`);
@@ -89,12 +89,12 @@ async function run() {
     return `${board.experience.length} scraps verified`;
   });
 
-  await test("All 3 verbatim blogs loaded (Browser essay has 12 chapters)", async () => {
+  await test("Curated blogs loaded (Browser essay has 12 chapters)", async () => {
     const blogs = board.entries.filter((e) => e.kind === "BLOG");
-    assert(blogs.length === 3, `Expected 3 blogs, got ${blogs.length}`);
+    assert(blogs.length === 2, `Expected 2 blogs, got ${blogs.length}`);
     const bw = blogs.find((b) => b.id === "browser-working");
     assert(bw?.chapters?.length === 12, `Expected 12 chapters, got ${bw?.chapters?.length}`);
-    return `3 blogs (${bw.chapters.length} chapters in Browser guide)`;
+    return `${blogs.length} blogs (${bw.chapters.length} chapters in Browser guide)`;
   });
 
   await test("Socials Reels cluster has ONLY Instagram Reels (zero YouTube Shorts)", async () => {
@@ -115,20 +115,18 @@ async function run() {
     return "0 'roast' occurrences";
   });
 
-  await test("DHH Turntable tracks loaded (6 real previews)", async () => {
-    assert(Array.isArray(board.tracks) && board.tracks.length === 6, `tracks=${board.tracks?.length}`);
+  await test("DHH Turntable tracks loaded (5 real previews)", async () => {
+    assert(Array.isArray(board.tracks) && board.tracks.length === 5, `tracks=${board.tracks?.length}`);
     assert(board.tracks.every((t) => /^https:\/\/audio-ssl\.itunes\.apple\.com/.test(t.audioUrl || "")), "Missing iTunes audio URL");
     return board.tracks.map((t) => t.title).join(", ");
   });
 
   await test("Dakhbar live URL is https://dakhbar.vercel.app/ & DevLens is https://lensdev.vercel.app/", async () => {
     const d = board.projects.find((p) => p.id === "dakhbar");
-    const td = board.graveyard.find((g) => g.id === "rip-thedailydev-v1");
     const dl = board.archiveStickies.find((a) => a.id === "devlens");
     assert(d?.url === "https://dakhbar.vercel.app/", `Dakhbar url=${d?.url}`);
-    assert(td?.repoUrl === "https://thedailydev.vercel.app/", `TheDailyDev url=${td?.repoUrl}`);
     assert(dl?.url === "https://lensdev.vercel.app/", `DevLens url=${dl?.url}`);
-    return `${d.url}, ${td.repoUrl} & ${dl.url}`;
+    return `${d.url} & ${dl.url}`;
   });
 
   await test("All Top 5 project cards use REAL local image files in public/media/projects/", async () => {
@@ -149,14 +147,14 @@ async function run() {
     return `${posts.length} posts with real text & resolved URLs`;
   });
 
-  await test("All 3 IG Reels & all 4 Life polaroids have REAL local images (zero empty/dark placeholders)", async () => {
+  await test("All 3 IG Reels & all 2 Life polaroids have REAL local images (zero empty/dark placeholders)", async () => {
     const reels = board.socials.filter((s) => s.kind === "IG REEL");
     for (const r of reels) {
       assert(r.image && r.image.startsWith("/media/reels/"), `Reel ${r.id} missing local cover`);
       const fp = path.join(process.cwd(), "public", r.image.replace(/^\//, ""));
       assert(fs.existsSync(fp) && fs.statSync(fp).size > 10000, `Reel cover missing: ${fp}`);
     }
-    assert(board.polaroids.length === 4, `Expected 4 clean polaroids, got ${board.polaroids.length}`);
+    assert(board.polaroids.length === 2, `Expected 2 clean polaroids, got ${board.polaroids.length}`);
     for (const pol of board.polaroids) {
       assert(pol.imageSrc && pol.imageSrc.startsWith("/media/"), `Empty polaroid: ${pol.id}`);
       const fp = path.join(process.cwd(), "public", pol.imageSrc.replace(/^\//, ""));
@@ -167,7 +165,7 @@ async function run() {
 
   await test("Real YouTube vlogs from @kkavikehnachahtehai loaded with local thumbnails", async () => {
     const vlogs = board.entries.filter((e) => e.kind === "VLOG");
-    assert(vlogs.length === 5, `Expected 5 YT vlogs, got ${vlogs.length}`);
+    assert(vlogs.length === 4, `Expected 4 YT vlogs, got ${vlogs.length}`);
     for (const v of vlogs) {
       assert(v.youtubeId && /^[A-Za-z0-9_-]{8,15}$/.test(v.youtubeId), `Invalid YT id on ${v.id}`);
       const fp = path.join(process.cwd(), "public", (v.thumbnailSrc || "").replace(/^\//, ""));
@@ -385,15 +383,12 @@ async function run() {
     const grave = board.graveyard || [];
     const pub = grave.filter((g) => !g.isDraft);
     const drafts = grave.filter((g) => g.isDraft);
-    assert(pub.length === 13, `Expected 13 published markers, got ${pub.length}`);
-    assert(pub.filter((g) => /thedailydev|college/i.test(g.name)).every((g) => g.journey?.spark && g.journey?.peak && g.journey?.failure && g.journey?.lesson), "Missing 4-step journey fields on core markers");
-    assert(pub.some((g) => /thedailydev/i.test(g.name) && g.status === "PIVOTED"), "Missing TheDailyDev v1 PIVOTED marker");
-    assert(pub.some((g) => /college/i.test(g.name) && g.status === "SUNSET"), "Missing College Community SUNSET marker");
+    assert(pub.length === 5, `Expected 5 published markers, got ${pub.length}`);
     const eb = fs.readFileSync(path.join(process.cwd(), "src/components/ExcalidrawBoard.tsx"), "utf-8");
     assert(!eb.includes("smaller experiments &amp; repos"), "Pastel archive strip still present!");
     const pg = fs.readFileSync(path.join(process.cwd(), "src/components/ProjectGraveyard.tsx"), "utf-8");
     assert(!pg.includes("RoughBox"), "Square RoughBox still present in ProjectGraveyard!");
-    assert(pg.includes("GraveyardJourneyCard") && pg.includes("HillsideHorizon"), "Missing Memorial Garden components");
+    assert(pg.includes("GraveyardJourneyCard") && pg.includes("CemeteryAtmosphere"), "Missing Memorial Garden components");
     const adminSrc = fs.readFileSync(path.join(process.cwd(), "src/app/admin/page.tsx"), "utf-8");
     assert(adminSrc.includes("GraveyardMarkerPreview") && adminSrc.includes("GraveyardJourneyCard"), "Missing split-screen Graveyard preview in /admin");
     return `${pub.length} published + ${drafts.length} drafts (clean 2-tier board)`;

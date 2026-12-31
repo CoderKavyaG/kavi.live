@@ -15,7 +15,8 @@ import { StickyGuestWall, GuestNoteItem } from "./StickyGuestWall";
 import { RichProjectPreview } from "./ProjectPreviews";
 import { KaviEmblem } from "./KaviEmblem";
 import { InlineVlogPlayer } from "./InlineVlogPlayer";
-import type { GraveyardItem } from "@/lib/store";
+import { SupportStickerIcon } from "./SponsorDistrict";
+import type { GraveyardItem, SponsorItem, SupportMenuItem } from "@/lib/store";
 import type { ScatteredEntry } from "@/data/canvasData";
 import type { YouTubeVlogEntry } from "./YouTubeVlogModal";
 
@@ -157,7 +158,7 @@ function MiniStone({ item, index, dark }: { item: GraveyardItem; index: number; 
           }}
         >
           <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: statusColor }} />
-          <span className="font-marker text-[18px] leading-[1.02] truncate max-w-full">
+          <span className="font-marker text-[17px] leading-[1.05] px-1.5 max-w-full break-words">
             {item.name}
           </span>
           <span className="font-mono text-[6.5px] uppercase tracking-wider opacity-65">
@@ -797,6 +798,70 @@ export function MobileBoard({
               ask byte →
             </button>
           </div>
+
+          {/* Compact Support Strip */}
+          {(() => {
+            const bmcUrl = (data.siteSettings?.bmcUrl || "").trim() || "https://buymeacoffee.com/goelsahhab";
+            const menu: SupportMenuItem[] =
+              Array.isArray(data.siteSettings?.supportMenu) && data.siteSettings.supportMenu.length > 0
+                ? data.siteSettings.supportMenu
+                : [
+                    { id: "sup-coffee", title: "a coffee", priceLabel: "₹200", note: "", icon: "/media/support/coffee.png" },
+                    { id: "sup-bluetick", title: "x blue tick", priceLabel: "~₹759/mo", note: "", icon: "/media/support/blue-tick.png" },
+                    { id: "sup-back", title: "back a build", priceLabel: "₹2,500+", note: "", icon: "/media/support/star-pin.png" },
+                  ];
+            const activeSponsors = (Array.isArray(data.sponsors) ? data.sponsors : []).filter(
+              (s: SponsorItem) => s && s.active !== false && Boolean(s.name?.trim())
+            );
+            return (
+              <div className="space-y-2 pt-1">
+                <div className="font-mono text-[10px] opacity-70" style={{ color: muted }}>
+                  enjoying the whiteboard?
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {menu.map((item) => (
+                    <a
+                      key={item.id}
+                      href={(item.url || "").trim() || bmcUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 border font-mono text-[10px] font-bold transition-transform active:scale-95"
+                      style={{
+                        backgroundColor: paper,
+                        color: ink,
+                        borderColor: borderInk,
+                      }}
+                    >
+                      <SupportStickerIcon src={item.icon} alt={item.title} kind={item.id} size={16} />
+                      <span>{item.priceLabel}</span>
+                    </a>
+                  ))}
+                </div>
+                {activeSponsors.length > 0 && (
+                  <p className="font-mono text-[10px] opacity-75 px-0.5" style={{ color: muted }}>
+                    supported by:{" "}
+                    {activeSponsors.map((s: SponsorItem, i: number) => (
+                      <span key={s.id}>
+                        {i > 0 && ", "}
+                        {s.url?.trim() ? (
+                          <a
+                            href={s.url.trim()}
+                            target="_blank"
+                            rel="sponsored noopener noreferrer"
+                            className="underline hover:opacity-100"
+                          >
+                            {s.name}
+                          </a>
+                        ) : (
+                          <span>{s.name}</span>
+                        )}
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Subtle non-interactive hint for full 2D whiteboard */}
           <p

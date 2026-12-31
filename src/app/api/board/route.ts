@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const store = await readStoreAsync();
-  // Strip private messages, visitor tracking hashes, and poll voter maps from public payload
+  // Strip private messages, visitor tracking hashes & poll voter maps from public payload; return only active sponsors
   const { messages: _hidden, ...rest } = store;
   const publicBoard = {
     ...rest,
@@ -15,6 +15,7 @@ export async function GET() {
       .filter((n) => n.approved !== false)
       .map(({ visitorId: _v, ipHash: _ip, ...clean }) => clean),
     polls: (store.polls || []).map(({ voters: _voters, ...clean }) => clean),
+    sponsors: (store.sponsors || []).filter((sp) => sp.active !== false),
   };
   return NextResponse.json(publicBoard, {
     headers: { "Cache-Control": "no-store" },

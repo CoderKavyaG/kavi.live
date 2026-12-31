@@ -123,6 +123,25 @@ export interface ArmoryItemConfig {
   accent: string;
 }
 
+export interface SponsorItem {
+  id: string;
+  name: string;
+  url?: string;
+  note?: string;
+  logoUrl?: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface SupportMenuItem {
+  id: string;
+  title: string;
+  priceLabel: string;
+  note: string;
+  icon: string;
+  url?: string;
+}
+
 export interface SiteSettings {
   calUrl: string;
   coffeeVenue: string;
@@ -136,6 +155,40 @@ export interface SiteSettings {
   pinLimit: number;
   blockedWords: string[];
   breadcrumbs: { text: string; x: number; y: number; rotate: number }[];
+  bmcUrl?: string;
+  upiLink?: string;
+  supportHeadline?: string;
+  supportSubcopy?: string;
+  supportMenu?: SupportMenuItem[];
+}
+
+export function createDefaultSupportMenu(): SupportMenuItem[] {
+  return [
+    {
+      id: "sup-coffee",
+      title: "a coffee",
+      priceLabel: "₹200",
+      note: "late-night build & debugging fuel",
+      icon: "/media/support/coffee.png",
+      url: "",
+    },
+    {
+      id: "sup-bluetick",
+      title: "x blue tick",
+      priceLabel: "~₹759/mo",
+      note: "help keep @goelsahhab verified",
+      icon: "/media/support/blue-tick.png",
+      url: "",
+    },
+    {
+      id: "sup-back",
+      title: "back a build",
+      priceLabel: "₹2,500+",
+      note: "get your name, link & note pinned right here",
+      icon: "/media/support/star-pin.png",
+      url: "",
+    },
+  ];
 }
 
 export interface LinkedInJourneyItem {
@@ -233,6 +286,7 @@ export interface BoardStore {
   graveyard: GraveyardItem[];
   armory: ArmoryItemConfig[];
   siteSettings: SiteSettings;
+  sponsors: SponsorItem[];
 }
 
 export function createDefaultSiteSettings(): SiteSettings {
@@ -256,6 +310,12 @@ export function createDefaultSiteSettings(): SiteSettings {
       { text: "drop a note or vote ↓", x: 3015, y: 3310, rotate: -2 },
       { text: "camera roll & vinyl ↖", x: 1740, y: 1360, rotate: -3 },
     ],
+    bmcUrl: "https://buymeacoffee.com/goelsahhab",
+    upiLink: "",
+    supportHeadline: "fuel the whiteboard",
+    supportSubcopy:
+      "built nights, shipped publicly — chip in a coffee, help cover my X blue tick, or back a build & i'll pin you right here.",
+    supportMenu: createDefaultSupportMenu(),
   };
 }
 
@@ -402,6 +462,7 @@ export function createSeedStore(): BoardStore {
     graveyard: createDefaultGraveyard(),
     armory: createDefaultArmory(),
     siteSettings: createDefaultSiteSettings(),
+    sponsors: [],
     guestNotes: [
       {
         id: "gn-seed-1",
@@ -485,7 +546,13 @@ function normalizeStore(parsed: Partial<BoardStore>): BoardStore {
     siteSettings: {
       ...createDefaultSiteSettings(),
       ...(parsed.siteSettings || {}),
+      supportMenu:
+        Array.isArray(parsed.siteSettings?.supportMenu) &&
+        parsed.siteSettings!.supportMenu!.length > 0
+          ? parsed.siteSettings!.supportMenu
+          : createDefaultSupportMenu(),
     },
+    sponsors: Array.isArray(parsed.sponsors) ? parsed.sponsors : [],
   };
 }
 

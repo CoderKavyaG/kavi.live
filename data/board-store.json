@@ -1535,6 +1535,37 @@
         "y": 1360,
         "rotate": -3
       }
+    ],
+    "bmcUrl": "https://buymeacoffee.com/goelsahhab",
+    "upiLink": "",
+    "supportHeadline": "fuel the whiteboard",
+    "supportSubcopy": "built nights, shipped publicly — chip in a coffee, help cover my X blue tick, or back a build & i'll pin you right here.",
+    "supportMenu": [
+      {
+        "id": "sup-coffee",
+        "title": "a coffee",
+        "priceLabel": "₹200",
+        "note": "late-night build & debugging fuel",
+        "icon": "/media/support/coffee.png",
+        "url": ""
+      },
+      {
+        "id": "sup-bluetick",
+        "title": "x blue tick",
+        "priceLabel": "~₹759/mo",
+        "note": "help keep @goelsahhab verified",
+        "icon": "/media/support/blue-tick.png",
+        "url": ""
+      },
+      {
+        "id": "sup-back",
+        "title": "back a build",
+        "priceLabel": "₹2,500+",
+        "note": "get your name, link & note pinned right here",
+        "icon": "/media/support/star-pin.png",
+        "url": ""
+      }
     ]
-  }
+  },
+  "sponsors": []
 }

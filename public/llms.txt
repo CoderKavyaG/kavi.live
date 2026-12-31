@@ -1,0 +1,47 @@
+# Kavya Goel (kavi) — Product Engineer
+
+> Kavya Goel (`kavi` / `CoderKavyaG`) is a product engineer building backends, local-first tools, AI workflows, essays, and vlogs. His personal hub at https://kavi.live is an interactive Excalidraw-style whiteboard.
+
+## Contact & Links
+- Website: https://kavi.live
+- GitHub: https://github.com/CoderKavyaG
+- LinkedIn: https://www.linkedin.com/in/coderkavyag/
+- X / Twitter: https://x.com/goelsahhab
+- YouTube: https://www.youtube.com/@kkavikehnachahtehai
+- Instagram: https://www.instagram.com/kkavikehnachahtehai/
+- Email: codecraftkavya@gmail.com
+- Resume: https://drive.google.com/file/d/1oa35gmCCoMQSjVRHC0WQbl1vRKcCG5dd/view?usp=drive_link
+
+## Flagship Projects
+- **Wakeup** (WAITLIST OPEN) — https://wakeup.kavi.live — Developer OS unifying Projects OS, Control Room & local Machine Control over WebSockets + Ed25519 pairing.
+- **Dakhbar** (UNDER CONSTRUCTION · v2 · pgvector+RRF) — https://dakhbar.vercel.app/ — Evidence-led developer intelligence clustering HN, GitHub Releases, Dev.to & RSS.
+- **SyncSpace** (BUILDING · <5ms IDB Writes) — https://sync-space-mu.vercel.app — Local-first real-time collaborative workspace with Yjs CRDTs, binary WebSockets, and 4 persistence layers.
+- **Drift-Chat** (LIVE · STUN / TURN) — https://drift-chat.vercel.app/ — Anonymous real-time text, voice & video chat using WebRTC with private rooms — no login required.
+
+## Experience
+- **The Double (thedouble.ai)** (Jul–Nov 2026 · Remote · Intern) — Full Stack Dev Intern on an AI persona platform. Built RAG retrieval with source citations, Composio agent tools, and Razorpay & PayPal payment rails with an atomic credit ledger.
+- **InTheBox (inthebox.co.in)** (May–Jul 2026 · Freelance) — Full Stack Engineer. Built a 3D Packaging Customizer (+30% client onboarding conversion) and **OrderMind** (https://github.com/CoderKavyaG/OrderMind), an internal ops app that replaced pen-and-paper workflows.
+- **DevLearn** (Nov 2023–Jun 2025 · Chandigarh) — Co-Founder (0 → 2,000+ members · 150+ mentored).
+- **HackQuest** (Jan–Mar 2025 · Remote · Intern) — Community Management Intern (Co-Learning Camps across Arbitrum, Mantle, EDU).
+- **100xDevs Cohort 3.0** (2024–2025) — Backend & systems cohort by Harkirat Singh.
+
+## Essays & Vlogs
+- **My relation with A.I** (OCT 21, 2026) — Essay on working with AI agents as a product engineer.
+- **Understanding Working of Browser** (MAY 2026) — Essay covering tokenisation, DOM building, layout, and painting.
+- YouTube build vlogs on https://www.youtube.com/@kkavikehnachahtehai including:
+  - *i am failing badly , survival is the key* (DEC 23, 2026)
+  - *got a reply to my cold email | day 9 of unemployment* (NOV 20, 2026)
+  - *day 4 of being unemployed | journey* (NOV 14, 2026)
+  - *let's get obsessed #100dayschallenge* (JUL 12, 2025)
+
+## Graveyard & Engineering Lessons
+- **DevLens** (PAUSED) — Learned how browser rendering processes fit together and how to optimize loading speed and re-renders.
+- **cli-brief** (EXPERIMENT) — Learned that processing data concurrently across specialized sub-agents and synthesizing connections beats sequentially chaining AI passes.
+- **cac-url** (SUNSET) — First project; learned to research thoroughly before diving into implementation.
+- **GRIDLOCK** (FAILED) — Learned how user interactions behave on wide public feeds.
+- **co-date** (EXPERIMENT) — Archived experiment.
+
+## Reading Queue
+- *System Design Interview* by Alex Xu
+- *Atomic Habits* by James Clear
+- *The Subtle Art of Not Giving a F\*ck* by Mark Manson
