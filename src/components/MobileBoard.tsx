@@ -633,6 +633,7 @@ export function MobileBoard({
                         <InlineVlogPlayer
                           youtubeId={ytMatch}
                           title={en.title}
+                          posterSrc={en.thumbnailSrc}
                           onStop={() => setPlayingVlogId(null)}
                         />
                       </div>

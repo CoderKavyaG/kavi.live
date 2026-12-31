@@ -55,9 +55,11 @@ function CharacterAvatar({ src, alt, size = 28 }: { src?: string; alt: string; s
 export function FieldNotebookReader({
   entry,
   onClose,
+  onLikesChange,
 }: {
   entry: any | null;
   onClose: () => void;
+  onLikesChange?: (entryId: string, likes: number) => void;
 }) {
   const [chapterIdx, setChapterIdx] = useState(0);
   const [showCommentsMobile, setShowCommentsMobile] = useState(false);
@@ -121,6 +123,7 @@ export function FieldNotebookReader({
         setLikes(data.likes ?? 0);
         setLiked(Boolean(data.liked));
         setComments(data.comments ?? []);
+        onLikesChange?.(entry.id, data.likes ?? 0);
       })
       .catch(() => {});
   }, [entry]);
@@ -151,6 +154,7 @@ export function FieldNotebookReader({
       const j = await res.json();
       setLikes(j.likes ?? 0);
       setLiked(Boolean(j.liked));
+      onLikesChange?.(entry.id, j.likes ?? 0);
     }
   };
 

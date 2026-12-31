@@ -5,17 +5,19 @@ import { Pause, Play } from "lucide-react";
 
 /**
  * Clean, zero-chrome inline YouTube player.
- * - No title bar, no channel avatar, no CC/share/seekbar, no modal dialog.
- * - ONLY a Play/Pause control (tapping anywhere toggles play ↔ pause).
- * - Fills 100% of its parent frame cleanly (crops YouTube's built-in chrome edges).
+ * - No title bar, no channel avatar, no CC/share/seekbar, no "More videos" pause strip.
+ * - ONLY a Play/Pause control + tiny corner close ×.
+ * - When paused, cleanly shields YouTube's built-in pause overlay behind a sleek backdrop.
  */
 export function InlineVlogPlayer({
   youtubeId,
   title,
+  posterSrc,
   onStop,
 }: {
   youtubeId: string;
   title: string;
+  posterSrc?: string;
   onStop?: () => void;
 }) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -48,7 +50,7 @@ export function InlineVlogPlayer({
       className="relative w-full h-full bg-black overflow-hidden group"
       onClick={toggle}
     >
-      {/* Full-bleed iframe — pointer-events-none blocks YouTube's hover title/CC/bar! */}
+      {/* Cropped full-bleed iframe — blocks YouTube hover chrome */}
       <iframe
         ref={iframeRef}
         src={embedUrl}
@@ -62,12 +64,25 @@ export function InlineVlogPlayer({
           height: "100%",
           border: 0,
           pointerEvents: "none",
-          transform: "scale(1.22)",
+          transform: "scale(1.36)",
           transformOrigin: "center center",
         }}
       />
 
-      {/* Transparent click-catcher + ONLY a minimal Pause / Play button */}
+      {/* Shield overlay while paused — hides YouTube's title bar, avatar, copy-link & "More videos" drawer */}
+      {paused && (
+        <div className="pointer-events-none absolute inset-0 z-10 bg-black/80 overflow-hidden">
+          {posterSrc && (
+            <img
+              src={posterSrc}
+              alt=""
+              className="w-full h-full object-cover opacity-35 blur-[2px] scale-105"
+            />
+          )}
+        </div>
+      )}
+
+      {/* Minimal Play / Pause toggle */}
       <button
         type="button"
         data-clickable="true"
@@ -76,8 +91,8 @@ export function InlineVlogPlayer({
         className="absolute inset-0 z-20 flex items-center justify-center bg-transparent cursor-pointer focus:outline-none"
       >
         <span
-          className={`w-11 h-11 rounded-full bg-black/65 text-white border border-white/40 flex items-center justify-center shadow-lg transition-opacity duration-200 ${
-            paused ? "opacity-100" : "opacity-55 group-hover:opacity-100"
+          className={`w-11 h-11 rounded-full bg-black/75 text-white border border-white/50 flex items-center justify-center shadow-lg transition-opacity duration-200 ${
+            paused ? "opacity-100" : "opacity-0 group-hover:opacity-90"
           }`}
         >
           {paused ? (
@@ -88,7 +103,7 @@ export function InlineVlogPlayer({
         </span>
       </button>
 
-      {/* Tiny corner close × only to stop back to thumbnail */}
+      {/* Tiny corner close × */}
       {onStop && (
         <button
           type="button"
@@ -98,7 +113,7 @@ export function InlineVlogPlayer({
             e.stopPropagation();
             onStop();
           }}
-          className="absolute top-1.5 right-1.5 z-30 w-6 h-6 rounded-full bg-black/75 text-white font-mono text-xs flex items-center justify-center border border-white/30 opacity-60 hover:opacity-100 hover:bg-[#dc2626] transition"
+          className="absolute top-1.5 right-1.5 z-30 w-6 h-6 rounded-full bg-black/80 text-white font-mono text-xs flex items-center justify-center border border-white/35 opacity-70 hover:opacity-100 hover:bg-[#dc2626] transition"
         >
           ×
         </button>

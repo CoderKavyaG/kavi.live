@@ -1588,6 +1588,7 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
                       <InlineVlogPlayer
                         youtubeId={ytMatch}
                         title={en.title}
+                        posterSrc={en.thumbnailSrc}
                         onStop={() => setPlayingVlogId(null)}
                       />
                     </div>
@@ -2029,7 +2030,18 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
         }}
       />
       <EngineeringNoteModal project={noteProject} onClose={() => setNoteProject(null)} />
-      <FieldNotebookReader entry={selectedEntry} onClose={() => setSelectedEntry(null)} />
+      <FieldNotebookReader
+        entry={selectedEntry}
+        onClose={() => setSelectedEntry(null)}
+        onLikesChange={(entryId, nextLikes) => {
+          setLiveData((prev: any) => ({
+            ...prev,
+            entries: (prev.entries || []).map((en: any) =>
+              en.id === entryId ? { ...en, initialLikes: nextLikes } : en
+            ),
+          }));
+        }}
+      />
       <YouTubeVlogModal vlog={selectedVlog} onClose={() => setSelectedVlog(null)} />
       {activeFolder && (
         <div
