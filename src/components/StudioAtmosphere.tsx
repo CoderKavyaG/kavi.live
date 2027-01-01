@@ -9,6 +9,165 @@ interface OtherVisitor {
 }
 
 /**
+ * Dual-state "Late-Night Clock" doodle tucked on Home's periphery.
+ * Client-mounted only (zero SSR hydration mismatch).
+ * Click toggles Analog (radium glowing hands in Dark Mode) <-> Compact Day-Progress Readout.
+ */
+function LateNightClock({ darkMode }: { darkMode: boolean }) {
+  const [mounted, setMounted] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    setMounted(true);
+    setNow(new Date());
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  if (!mounted) return null;
+
+  const h = now.getHours();
+  const m = now.getMinutes();
+  const s = now.getSeconds();
+  const hourAngle = ((h % 12) + m / 60) * 30;
+  const minAngle = (m + s / 60) * 6;
+  const secAngle = s * 6;
+
+  const minsGone = h * 60 + m;
+  const pctGone = Math.min(99, Math.round((minsGone / 1440) * 100));
+  const minsLeft = Math.max(0, 1440 - minsGone);
+  const hrsLeft = Math.floor(minsLeft / 60);
+  const remM = minsLeft % 60;
+  const leftLabel = hrsLeft > 0 ? `${hrsLeft}h ${remM}m left` : `${remM}m left`;
+  const timeStr = now
+    .toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: true })
+    .toLowerCase();
+  const dayStr = now.toLocaleDateString([], { weekday: "long" }).toLowerCase();
+
+  const ink = darkMode ? "#f2efe9" : "#141413";
+  const dialBg = darkMode ? "#181b22" : "#fffef9";
+  const handColor = darkMode ? "#67e8f9" : "#141413";
+  const tickColor = darkMode ? "rgba(103,232,249,0.58)" : "rgba(20,20,19,0.45)";
+  const circ = 2 * Math.PI * 10;
+  const dashOffset = circ * (1 - minsGone / 1440);
+
+  return (
+    <button
+      type="button"
+      data-clickable="true"
+      onClick={(e) => {
+        e.stopPropagation();
+        setOpen((v) => !v);
+      }}
+      aria-label="Toggle analog clock and day-progress readout"
+      title="click for day progress"
+      className="absolute z-30 cursor-pointer focus:outline-none transition-transform hover:scale-105 active:scale-95"
+      style={{
+        left: 3710,
+        top: 2224,
+        transform: "rotate(2.4deg)",
+      }}
+    >
+      {!open ? (
+        <div
+          className="relative w-[68px] h-[68px] rounded-full flex items-center justify-center"
+          style={{
+            backgroundColor: dialBg,
+            border: `2px solid ${darkMode ? "rgba(103,232,249,0.42)" : "#141413"}`,
+            boxShadow: darkMode
+              ? "0 0 18px rgba(103,232,249,0.16), 3px 4px 0 rgba(0,0,0,0.45)"
+              : "3px 4px 0 rgba(20,20,19,0.16)",
+          }}
+        >
+          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <line
+                key={i}
+                x1="32"
+                y1="6"
+                x2="32"
+                y2={i % 3 === 0 ? "12" : "9.5"}
+                stroke={tickColor}
+                strokeWidth={i % 3 === 0 ? "2" : "1.1"}
+                strokeLinecap="round"
+                transform={`rotate(${i * 30} 32 32)`}
+              />
+            ))}
+            <line
+              x1="32"
+              y1="32"
+              x2="32"
+              y2="18"
+              stroke={handColor}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              transform={`rotate(${hourAngle} 32 32)`}
+            />
+            <line
+              x1="32"
+              y1="32"
+              x2="32"
+              y2="12"
+              stroke={handColor}
+              strokeWidth="2"
+              strokeLinecap="round"
+              transform={`rotate(${minAngle} 32 32)`}
+            />
+            <line
+              x1="32"
+              y1="36"
+              x2="32"
+              y2="11"
+              stroke="#fb7185"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              transform={`rotate(${secAngle} 32 32)`}
+            />
+            <circle cx="32" cy="32" r="2.6" fill="#fb7185" />
+          </svg>
+        </div>
+      ) : (
+        <div
+          className="relative px-3 py-2 border-2 flex items-center gap-2.5 whitespace-nowrap"
+          style={{
+            backgroundColor: dialBg,
+            color: ink,
+            borderColor: darkMode ? "rgba(103,232,249,0.45)" : "#141413",
+            boxShadow: darkMode
+              ? "0 0 18px rgba(103,232,249,0.16), 4px 5px 0 rgba(0,0,0,0.45)"
+              : "4px 5px 0 rgba(20,20,19,0.18)",
+          }}
+        >
+          <svg width="26" height="26" viewBox="0 0 26 26" className="-rotate-90 shrink-0" aria-hidden="true">
+            <circle cx="13" cy="13" r="10" fill="none" stroke={darkMode ? "rgba(255,255,255,0.14)" : "rgba(20,20,19,0.14)"} strokeWidth="3.5" />
+            <circle
+              cx="13"
+              cy="13"
+              r="10"
+              fill="none"
+              stroke="#f97316"
+              strokeWidth="3.5"
+              strokeDasharray={circ}
+              strokeDashoffset={dashOffset}
+              strokeLinecap="round"
+            />
+          </svg>
+          <div className="flex flex-col text-left leading-tight font-mono">
+            <span className="text-[10.5px] font-bold">
+              {timeStr} · {dayStr}
+            </span>
+            <span className="text-[8.5px] opacity-65">
+              {pctGone}% gone · {leftLabel}
+            </span>
+          </div>
+        </div>
+      )}
+    </button>
+  );
+}
+
+/**
  * Lightweight 4-corner studio props, open-void micro-artifacts,
  * slow revolving orbital doodle ring, and honest real-visitor count.
  */
@@ -51,7 +210,7 @@ export function StudioAtmosphere({
         if (!res.ok) return;
         const j = await res.json();
         if (!cancelled && Array.isArray(j.others)) setOthers(j.others);
-      } catch {}
+      } catch { }
     };
 
     beat();
@@ -284,6 +443,59 @@ export function StudioAtmosphere({
           />
         ))}
       </svg>
+
+      {/* Subtle Dual-State Late-Night Clock near Home (clear of swinging bulb pendulum!) */}
+      <LateNightClock darkMode={darkMode} />
+
+      {/* Lamp-Light Hidden Margin Ink — softly visible inside warm bulb glow in Dark Mode */}
+      <div
+        aria-hidden="true"
+        className="lamp-secret-ink absolute font-marker text-xl text-[#fde68a] -rotate-6"
+        style={{ left: 3415, top: 2158 }}
+      >
+        3am build log · shipped anyway
+      </div>
+      <div
+        aria-hidden="true"
+        className="lamp-secret-ink absolute font-mono text-[9px] text-[#fde68a] tracking-widest rotate-3"
+        style={{ left: 3648, top: 2345 }}
+      >
+        ⌖ draft · rev 4
+      </div>
+
+      {/* Ultra-Quiet Architect Blueprint Zone Corner Brackets (full-map clarity!) */}
+      {[
+        { label: "01 · builds", x: 4380, y: 1150, w: 1520, h: 1620 },
+        { label: "02 · receipts", x: 380, y: 1810, w: 1860, h: 1190 },
+        { label: "03 · essays & tapes", x: 1940, y: 310, w: 2040, h: 830 },
+        { label: "04 · life", x: 480, y: 740, w: 1320, h: 920 },
+        { label: "05 · graveyard", x: 4480, y: 3620, w: 1540, h: 820 },
+        { label: "06 · support & wall", x: 1790, y: 3740, w: 1820, h: 720 },
+      ].map((z) => (
+        <div
+          key={z.label}
+          aria-hidden="true"
+          className="pointer-events-none absolute"
+          style={{
+            left: z.x,
+            top: z.y,
+            width: z.w,
+            height: z.h,
+            opacity: darkMode ? 0.16 : 0.15,
+          }}
+        >
+          <span className="absolute top-0 left-0 w-7 h-7 border-t border-l" style={{ borderColor: ink }} />
+          <span className="absolute top-0 right-0 w-7 h-7 border-t border-r" style={{ borderColor: ink }} />
+          <span className="absolute bottom-0 left-0 w-7 h-7 border-b border-l" style={{ borderColor: ink }} />
+          <span className="absolute bottom-0 right-0 w-7 h-7 border-b border-r" style={{ borderColor: ink }} />
+          <span
+            className="absolute -top-4 left-2 font-mono text-[9.5px] uppercase tracking-[0.16em]"
+            style={{ color: ink }}
+          >
+            {z.label}
+          </span>
+        </div>
+      ))}
 
       {/* Quiet Colophon Seal near Home — includes subtle visible semantic h1 & honest visitor count */}
       <div

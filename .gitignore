@@ -15,6 +15,7 @@ data/*.backup.json
 data/*.pre-*.json
 chaos-audit/
 live-audit/
+design-study/
 
 # NOTE: data/board-store.json and public/uploads/ are intentionally TRACKED
 # so edits made in local /admin persist into deployments.

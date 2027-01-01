@@ -799,7 +799,7 @@ export function MobileBoard({
             </button>
           </div>
 
-          {/* Compact Support Strip */}
+          {/* Compact Mini Thermal-Slip Support Card */}
           {(() => {
             const bmcUrl = (data.siteSettings?.bmcUrl || "").trim() || "https://buymeacoffee.com/goelsahhab";
             const menu: SupportMenuItem[] =
@@ -813,52 +813,81 @@ export function MobileBoard({
             const activeSponsors = (Array.isArray(data.sponsors) ? data.sponsors : []).filter(
               (s: SponsorItem) => s && s.active !== false && Boolean(s.name?.trim())
             );
+            const slipBg = darkMode ? "#1c1f27" : "#fbf8ef";
+            const slipBorder = darkMode ? "rgba(242,239,233,0.28)" : "rgba(26,24,22,0.75)";
             return (
-              <div className="space-y-2 pt-1">
-                <div className="font-mono text-[10px] opacity-70" style={{ color: muted }}>
-                  enjoying the whiteboard?
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {menu.map((item) => (
-                    <a
-                      key={item.id}
-                      href={(item.url || "").trim() || bmcUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 border font-mono text-[10px] font-bold transition-transform active:scale-95"
-                      style={{
-                        backgroundColor: paper,
-                        color: ink,
-                        borderColor: borderInk,
-                      }}
-                    >
-                      <SupportStickerIcon src={item.icon} alt={item.title} kind={item.id} size={16} />
-                      <span>{item.priceLabel}</span>
-                    </a>
-                  ))}
-                </div>
-                {activeSponsors.length > 0 && (
-                  <p className="font-mono text-[10px] opacity-75 px-0.5" style={{ color: muted }}>
-                    supported by:{" "}
-                    {activeSponsors.map((s: SponsorItem, i: number) => (
-                      <span key={s.id}>
-                        {i > 0 && ", "}
-                        {s.url?.trim() ? (
-                          <a
-                            href={s.url.trim()}
-                            target="_blank"
-                            rel="sponsored noopener noreferrer"
-                            className="underline hover:opacity-100"
-                          >
-                            {s.name}
-                          </a>
-                        ) : (
-                          <span>{s.name}</span>
-                        )}
-                      </span>
-                    ))}
+              <div className="relative pt-1">
+                <div
+                  className="px-3.5 pt-3 pb-3 border border-b-0 space-y-2.5"
+                  style={{
+                    backgroundColor: slipBg,
+                    borderColor: slipBorder,
+                    backgroundImage: darkMode
+                      ? "radial-gradient(circle at 12% 8%, rgba(255,230,170,0.09) 0%, transparent 58%)"
+                      : "radial-gradient(circle at 10% 6%, rgba(255,255,255,0.8) 0%, transparent 58%)",
+                  }}
+                >
+                  <div className="flex items-center justify-between font-mono text-[8.5px] uppercase tracking-wider opacity-60" style={{ color: muted }}>
+                    <span>tip jar · zero ads</span>
+                    <span>manual pin</span>
+                  </div>
+                  <p className="font-sans text-[11.5px] leading-snug" style={{ color: ink }}>
+                    building solo after hours — chip in if something here helped, or just share a build.
                   </p>
-                )}
+                  <div className="flex flex-wrap gap-1.5">
+                    {menu.map((item) => (
+                      <a
+                        key={item.id}
+                        href={(item.url || "").trim() || bmcUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 border font-mono text-[10px] font-bold transition-transform active:scale-95"
+                        style={{
+                          backgroundColor: darkMode ? "#252933" : "#ffffff",
+                          color: ink,
+                          borderColor: slipBorder,
+                        }}
+                      >
+                        <SupportStickerIcon src={item.icon} alt={item.title} kind={item.id} size={16} />
+                        <span>{item.priceLabel}</span>
+                      </a>
+                    ))}
+                  </div>
+                  {activeSponsors.length > 0 && (
+                    <p className="font-mono text-[9.5px] opacity-75 pt-1 border-t border-dashed" style={{ color: muted, borderColor: slipBorder }}>
+                      backed by:{" "}
+                      {activeSponsors.map((s: SponsorItem, i: number) => (
+                        <span key={s.id}>
+                          {i > 0 && ", "}
+                          {s.url?.trim() ? (
+                            <a
+                              href={s.url.trim()}
+                              target="_blank"
+                              rel="sponsored noopener noreferrer"
+                              className="underline hover:opacity-100"
+                            >
+                              {s.name}
+                            </a>
+                          ) : (
+                            <span>{s.name}</span>
+                          )}
+                        </span>
+                      ))}
+                    </p>
+                  )}
+                </div>
+                <svg viewBox="0 0 320 10" preserveAspectRatio="none" className="block w-full h-[10px]" aria-hidden="true">
+                  <path
+                    d="M0,0 L320,0 L320,3 L310,9 L300,3 L290,9 L280,3 L270,9 L260,3 L250,9 L240,3 L230,9 L220,3 L210,9 L200,3 L190,9 L180,3 L170,9 L160,3 L150,9 L140,3 L130,9 L120,3 L110,9 L100,3 L90,9 L80,3 L70,9 L60,3 L50,9 L40,3 L30,9 L20,3 L10,9 L0,3 Z"
+                    fill={slipBg}
+                  />
+                  <path
+                    d="M0,3 L10,9 L20,3 L30,9 L40,3 L50,9 L60,3 L70,9 L80,3 L90,9 L100,3 L110,9 L120,3 L130,9 L140,3 L150,9 L160,3 L170,9 L180,3 L190,9 L200,3 L210,9 L220,3 L230,9 L240,3 L250,9 L260,3 L270,9 L280,3 L290,9 L300,3 L310,9 L320,3"
+                    fill="none"
+                    stroke={slipBorder}
+                    strokeWidth="1"
+                  />
+                </svg>
               </div>
             );
           })()}

@@ -3,35 +3,46 @@
 @tailwind utilities;
 
 :root {
-  --bg-board: #fcfcfa;
-  --dot-color: rgba(20, 20, 19, 0.095);
+  --bg-board: #f4f3ef;
+  --dot-color: rgba(20, 20, 19, 0.092);
   --wash-1: rgba(20, 20, 19, 0.022);
   --wash-2: rgba(20, 20, 19, 0.028);
   --ink: #141413;
   --ink-muted: rgba(20, 20, 19, 0.62);
   --ink-soft: rgba(20, 20, 19, 0.35);
   --paper: #fffef9;
-  --paper-alt: #f7f6f0;
+  --paper-alt: #efeee8;
   --tape: rgba(254, 243, 199, 0.82);
   --ruled-line: rgba(37, 99, 235, 0.14);
   --shadow: rgba(20, 20, 19, 0.18);
-  --surface-card: #ffffff;
+  --surface-card: #fffef9;
+  /* Studio Lighting Engine defaults */
+  --blackout-veil: 0;
+  --tube-flash: 0;
+  --bulb-power: 0;
+  --bulb-temp: #fef08a;
+  --thread-surge: 0;
+  --zone-home: 0;
+  --zone-proj: 0;
+  --zone-vlog: 0;
+  --zone-grave: 0;
+  --lantern-breath: 0;
 }
 
 html.dark {
-  --bg-board: #14161b;
-  --dot-color: rgba(242, 239, 233, 0.09);
+  --bg-board: #121418;
+  --dot-color: rgba(242, 239, 233, 0.075);
   --wash-1: rgba(250, 204, 21, 0.02);
   --wash-2: rgba(96, 165, 250, 0.025);
   --ink: #f2efe9;
   --ink-muted: rgba(242, 239, 233, 0.68);
   --ink-soft: rgba(242, 239, 233, 0.38);
-  --paper: #1f2229;
-  --paper-alt: #262a33;
-  --tape: rgba(253, 224, 71, 0.28);
+  --paper: #191c22;
+  --paper-alt: #20242c;
+  --tape: rgba(253, 224, 71, 0.24);
   --ruled-line: rgba(147, 197, 253, 0.12);
-  --shadow: rgba(0, 0, 0, 0.52);
-  --surface-card: #1d2027;
+  --shadow: rgba(0, 0, 0, 0.56);
+  --surface-card: #191c22;
 }
 
 * {
@@ -48,20 +59,164 @@ body {
   background-color: var(--bg-board);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+/* ── rAF-Driven Studio Lighting Envelopes (GPU opacity only, zero grey lag) ── */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: var(--tube-flash, 0);
+  background: radial-gradient(circle at 55% 24%, #eef5ff 0%, #e8f0ff 54%, #dbe7ff 100%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: var(--blackout-veil, 0);
+  background-color: #050609;
+}
+
+@keyframes kaviPendulumSway {
+  0% { transform: rotate(0deg) translateY(0px); }
+  10% { transform: rotate(0deg) translateY(10px); }
+  22% { transform: rotate(-5.2deg) translateY(-1px); }
+  38% { transform: rotate(4.1deg) translateY(0px); }
+  54% { transform: rotate(-2.8deg); }
+  70% { transform: rotate(1.7deg); }
+  85% { transform: rotate(-0.8deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.chain-bounce {
+  transform-origin: top center;
+  animation: kaviPendulumSway 2100ms cubic-bezier(0.25, 0.8, 0.32, 1);
+}
+
+@keyframes kaviDarkBreath {
+  0%, 100% { transform: translateX(-50%) scale(1.08); }
+  50% { transform: translateX(-50%) scale(1.16); }
+}
+
+.power-bulb-flare {
+  opacity: var(--bulb-power, 0);
+  background: radial-gradient(
+    circle,
+    var(--bulb-temp, #ffd380) 0%,
+    rgba(255, 196, 108, 0.24) 38%,
+    rgba(255, 180, 76, 0.06) 62%,
+    transparent 76%
+  );
+  transform: translateX(-50%) scale(1.12);
+}
+
+html.dark:not([data-power-seq="on"]) .power-bulb-flare {
+  opacity: 0.44;
+  animation: kaviDarkBreath 5.2s ease-in-out infinite;
+}
+
+/* Wide desk-lamp pool washing across the dot-grid around Home in Dark Mode */
+.bulb-desk-pool {
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 211, 128, 0.14) 0%,
+    rgba(255, 186, 92, 0.06) 36%,
+    transparent 68%
+  );
+}
+html.dark .bulb-desk-pool {
+  opacity: calc(0.55 + var(--bulb-power, 0.5) * 0.45);
+}
+
+/* Lamp-light hidden margin ink revealed only inside the warm glow cone */
+.lamp-secret-ink {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+html.dark .lamp-secret-ink {
+  opacity: 0.52;
+  mask-image: radial-gradient(circle 280px at var(--lamp-cx, 50%) var(--lamp-cy, 45%), #000 0%, rgba(0,0,0,0.45) 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle 280px at var(--lamp-cx, 50%) var(--lamp-cy, 45%), #000 0%, rgba(0,0,0,0.45) 55%, transparent 100%);
+}
+
+/* Matte dark-drafting paper buttons (KILL blinding #FFFFFF slabs in Dark Mode!) */
+html.dark .draft-btn {
+  background-color: #191c22 !important;
+  color: #f2efe9 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.09);
+}
+
+/* Studio glass-dimming for bright white screenshots & social cards in Dark Mode */
+html.dark .studio-dim {
+  filter: brightness(0.82) contrast(1.06) saturate(0.92);
+  transition: filter 220ms ease;
+}
+html.dark .studio-dim:hover,
+html.dark .studio-dim:focus-within {
+  filter: brightness(1) contrast(1.02) saturate(1);
+}
+
+/* Outward power-on indicators driven by rAF CSS vars */
+html.dark .power-status-led {
+  box-shadow: 0 0 8px rgba(34, 197, 94, calc(0.2 + var(--zone-home, 1) * 0.55));
+}
+
+html.dark .power-project-glow::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 10px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, var(--proj-glow, rgba(250, 204, 21, 0.16)) 0%, transparent 72%);
+  opacity: var(--zone-proj, 0.34);
+}
+
+html.dark .power-bmc-rim {
+  box-shadow: 3px 3px 0 #141413, 0 0 14px rgba(255, 221, 0, calc(0.08 + var(--zone-proj, 0.34) * 0.36));
+}
+
+html.dark .rough-power-pulse {
+  opacity: calc(0.88 + var(--thread-surge, 0.2) * 0.12);
+}
+
+html.dark .lantern-sway {
+  opacity: var(--lantern-breath, 0.8);
+}
+
+/* Tape-hinged paper lift on desktop hover */
+.tape-hinge {
+  transform-origin: top center;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tape-hinge:hover {
+    transform: translateY(-2px) rotate(1.1deg);
+  }
 }
 
 /* Frame-0 portrait mobile vs desktop shell switch (zero Slow-4G desktop flash!) */
 .kavi-mobile-shell {
   display: none;
 }
+
 .kavi-desktop-shell {
   display: block;
 }
-@media (max-width: 767px) and (orientation: portrait), (max-width: 600px) {
+
+@media (max-width: 767px) and (orientation: portrait),
+(max-width: 600px) {
   .kavi-mobile-shell {
     display: block;
   }
+
   .kavi-desktop-shell {
     display: none !important;
   }
@@ -72,7 +227,6 @@ body {
   background-color: var(--bg-board);
   background-image: radial-gradient(var(--dot-color) 1.1px, transparent 1.1px);
   background-size: 32px 32px;
-  transition: background-color 0.16s ease;
 }
 
 html.dark .infinite-viewport-grid {
@@ -81,11 +235,19 @@ html.dark .infinite-viewport-grid {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
+  body::after,
   .bat-drift,
   .bat-drift-2,
   .crow-fly,
   .lantern-sway,
-  .ghost-float {
+  .ghost-float,
+  .chain-bounce,
+  .power-bulb-flare,
+  .power-status-led,
+  .power-project-glow::before,
+  .power-bmc-rim,
+  .rough-power-pulse {
     animation: none !important;
   }
 }
@@ -98,7 +260,6 @@ html.dark .infinite-viewport-grid {
     radial-gradient(circle at 18% 22%, var(--wash-1) 0%, transparent 45%),
     radial-gradient(circle at 82% 78%, var(--wash-2) 0%, transparent 48%);
   background-size: 32px 32px, 100% 100%, 100% 100%;
-  transition: background-color 0.28s ease;
 }
 
 /* Gently soften pure-white-background project screenshots in Dark Mode (never invert colors!) */
@@ -196,6 +357,7 @@ html.dark .studio-widget {
   background-image: none !important;
   box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.55) !important;
 }
+
 html.dark .studio-widget .text-\[\#141413\],
 html.dark .studio-widget .text-\[\#141413\]\/70,
 html.dark .studio-widget .text-\[\#141413\]\/65,
@@ -204,6 +366,7 @@ html.dark .studio-widget .text-\[\#141413\]\/55,
 html.dark .studio-widget .text-\[\#141413\]\/50 {
   color: #e7e2d8 !important;
 }
+
 html.dark .studio-widget .bg-white,
 html.dark .studio-widget .bg-white\/95,
 html.dark .studio-widget .bg-\[\#fffef9\] {
@@ -218,11 +381,13 @@ html.dark .community-board {
   color: #e7e2d8 !important;
   box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.42) !important;
 }
+
 html.dark .community-sheet-1,
 html.dark .community-sheet-2 {
   background-color: #181c24 !important;
   border-color: rgba(231, 226, 216, 0.22) !important;
 }
+
 html.dark .community-board .text-\[\#141413\],
 html.dark .community-board .text-\[\#141413\]\/75,
 html.dark .community-board .text-\[\#141413\]\/70,
@@ -231,6 +396,7 @@ html.dark .community-board .text-\[\#141413\]\/60,
 html.dark .community-board .text-\[\#141413\]\/55 {
   color: #e7e2d8 !important;
 }
+
 html.dark .community-board .bg-white,
 html.dark .community-board .bg-white\/85,
 html.dark .community-board .bg-white\/80,
@@ -241,12 +407,14 @@ html.dark .community-board .bg-white\/50 {
   border-color: rgba(231, 226, 216, 0.25) !important;
   color: #e7e2d8 !important;
 }
+
 html.dark .community-board input,
 html.dark .community-board textarea {
   background-color: #262c38 !important;
   color: #e7e2d8 !important;
   border-color: rgba(231, 226, 216, 0.3) !important;
 }
+
 html.dark .community-board input::placeholder,
 html.dark .community-board textarea::placeholder {
   color: rgba(231, 226, 216, 0.45) !important;
@@ -258,13 +426,11 @@ html.dark .community-board textarea::placeholder {
 }
 
 .marker-highlight {
-  background: linear-gradient(
-    102deg,
-    rgba(253, 224, 71, 0) 2%,
-    rgba(253, 224, 71, 0.88) 5%,
-    rgba(253, 224, 71, 0.78) 94%,
-    rgba(253, 224, 71, 0) 98%
-  );
+  background: linear-gradient(102deg,
+      rgba(253, 224, 71, 0) 2%,
+      rgba(253, 224, 71, 0.88) 5%,
+      rgba(253, 224, 71, 0.78) 94%,
+      rgba(253, 224, 71, 0) 98%);
   padding: 0 0.22em;
   color: #141413;
 }
@@ -277,20 +443,32 @@ html.dark .community-board textarea::placeholder {
 .ruled-scrap {
   background-color: var(--paper);
   color: var(--ink);
-  background-image: linear-gradient(
-    to bottom,
-    transparent 23px,
-    var(--ruled-line) 24px
-  );
+  background-image: linear-gradient(to bottom,
+      transparent 23px,
+      var(--ruled-line) 24px);
   background-size: 100% 24px;
 }
 
 @keyframes pullBounce {
-  0% { transform: translateY(0); }
-  30% { transform: translateY(14px); }
-  60% { transform: translateY(-4px); }
-  80% { transform: translateY(3px); }
-  100% { transform: translateY(0); }
+  0% {
+    transform: translateY(0);
+  }
+
+  30% {
+    transform: translateY(14px);
+  }
+
+  60% {
+    transform: translateY(-4px);
+  }
+
+  80% {
+    transform: translateY(3px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
 }
 
 .chain-bounce {
@@ -298,10 +476,23 @@ html.dark .community-board textarea::placeholder {
 }
 
 @keyframes boardShake {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-2.5px, 1.5px); }
-  50% { transform: translate(2px, -2px); }
-  75% { transform: translate(-1px, 1px); }
+
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  25% {
+    transform: translate(-2.5px, 1.5px);
+  }
+
+  50% {
+    transform: translate(2px, -2px);
+  }
+
+  75% {
+    transform: translate(-1px, 1px);
+  }
 }
 
 .micro-shake {
@@ -311,6 +502,7 @@ html.dark .community-board textarea::placeholder {
 .sleek-scroll::-webkit-scrollbar {
   width: 6px;
 }
+
 .sleek-scroll::-webkit-scrollbar-thumb {
   background: var(--ink-soft);
   border-radius: 999px;
@@ -320,6 +512,7 @@ html.dark .community-board textarea::placeholder {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

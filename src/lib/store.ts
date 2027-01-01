@@ -159,6 +159,8 @@ export interface SiteSettings {
   upiLink?: string;
   supportHeadline?: string;
   supportSubcopy?: string;
+  receiptFooter?: string;
+  emptyTagLabel?: string;
   supportMenu?: SupportMenuItem[];
 }
 
@@ -312,9 +314,11 @@ export function createDefaultSiteSettings(): SiteSettings {
     ],
     bmcUrl: "https://buymeacoffee.com/goelsahhab",
     upiLink: "",
-    supportHeadline: "fuel the whiteboard",
+    supportHeadline: "keep the lights & servers on",
     supportSubcopy:
-      "built nights, shipped publicly — chip in a coffee, help cover my X blue tick, or back a build & i'll pin you right here.",
+      "21, final-year CS student building Wakeup, Dakhbar & this whole whiteboard solo after hours. zero ads, zero paywalls — if something here helped, made you smile, or saved you time, you can chip in below (or just share a build, that honestly helps just as much).",
+    receiptFooter: "i pin every supporter manually right below — zero automated spam links.",
+    emptyTagLabel: "reserved for supporter #1",
     supportMenu: createDefaultSupportMenu(),
   };
 }

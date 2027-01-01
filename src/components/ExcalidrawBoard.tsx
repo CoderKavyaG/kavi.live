@@ -58,6 +58,7 @@ import { MobileBoard } from "./MobileBoard";
 import { StudioAtmosphere } from "./StudioAtmosphere";
 import { InlineVlogPlayer } from "./InlineVlogPlayer";
 import { computeBoardLayout } from "@/lib/zoneLayout";
+import { resetRestingVars, triggerStudioSwitch } from "@/lib/studioLighting";
 
 // Lazy-load heavy interactive modals so First Contentful Paint stays under 1s on Slow 3G
 const ProjectFullscreenModal = dynamic(
@@ -115,7 +116,7 @@ function ProjectVideoSlot({ project }: { project: ScatteredProject & { screensho
           src={project.screenshotSrc}
           alt={project.title}
           loading="lazy"
-          className="absolute inset-0 w-full h-full object-cover object-top dark-soften"
+          className="absolute inset-0 w-full h-full object-cover object-top studio-dim"
         />
       ) : (
         <RichProjectPreview id={project.id} accent={project.markerColor} />
@@ -230,7 +231,9 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
   }, []);
 
   useEffect(() => {
-    setDarkMode(document.documentElement.classList.contains("dark"));
+    const isDark = document.documentElement.classList.contains("dark");
+    setDarkMode(isDark);
+    resetRestingVars(isDark);
     const check = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -252,10 +255,7 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
   const toggleTheme = useCallback(() => {
     setDarkMode((prev) => {
       const next = !prev;
-      document.documentElement.classList.toggle("dark", next);
-      try {
-        localStorage.setItem("kavi_theme", next ? "dark" : "light");
-      } catch {}
+      triggerStudioSwitch(next);
       return next;
     });
   }, []);
@@ -1023,13 +1023,15 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
           className="absolute top-0 left-0 will-change-transform origin-top-left"
           style={{ width: BOARD.width, height: BOARD.height }}
         >
-          <RoughBoardScribbles
-            width={BOARD.width}
-            height={BOARD.height}
-            arrows={arrows}
-            hoveredNodeId={hoveredNodeId}
-            darkMode={darkMode}
-          />
+          <div className="rough-power-pulse">
+            <RoughBoardScribbles
+              width={BOARD.width}
+              height={BOARD.height}
+              arrows={arrows}
+              hoveredNodeId={hoveredNodeId}
+              darkMode={darkMode}
+            />
+          </div>
 
           {/* ── Constructed Chaos Ambient Artifacts & Easter Eggs ── */}
           <div className="absolute pointer-events-none" style={{ left: 2680, top: 2040 }}>
@@ -1078,11 +1080,18 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
             graveyardSize={layout.graveyardSize}
           />
 
+          {/* Wide directional desk-lamp light pool centered directly on the hanging lightbulb */}
+          <div
+            aria-hidden="true"
+            className="bulb-desk-pool absolute rounded-full"
+            style={{ left: 3594 - 380, top: 2245 - 320, width: 760, height: 640 }}
+          />
+
           {/* ──────────────────────────────────────────
-              HOME CLUSTER — Asymmetric + Interactive Dripping Coffee
+              HOME CLUSTER — Asymmetric + Drafting Baseline + Lamp Pool
           ────────────────────────────────────────── */}
           <div
-            className="absolute"
+            className="absolute tape-hinge transition-transform duration-300"
             style={{ left: 2820, top: 2145, transform: "rotate(-4deg)" }}
           >
             <TapeStrip rotate={-11} width={78} className="absolute -top-4 left-6 z-20" />
@@ -1121,7 +1130,7 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
                 borderColor: darkMode ? "#4ade80" : "#16a34a",
               }}
             >
-              <span className="w-2 h-2 rounded-full bg-[#22c55e] animate-pulse shrink-0" />
+              <span className="power-status-led w-2 h-2 rounded-full bg-[#22c55e] animate-pulse shrink-0" />
               {liveData.profile.statusTag}
             </div>
           )}
@@ -1142,16 +1151,45 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
             />
           </div>
 
-          {/* Scattered quick-link scraps */}
+          {/* Intentional hand-drawn pencil baseline aligning quick actions cleanly */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute"
+            style={{
+              left: 2885,
+              top: 2566,
+              width: 745,
+              borderTop: darkMode
+                ? "1px dashed rgba(242,239,233,0.18)"
+                : "1px dashed rgba(20,20,19,0.2)",
+              transform: "rotate(-0.4deg)",
+            }}
+          />
+
+          <button
+            type="button"
+            data-clickable="true"
+            onClick={(e) => webPullZone("sponsors", e.currentTarget)}
+            className="absolute font-mono text-[9.5px] opacity-65 hover:opacity-100 underline underline-offset-4 transition-opacity whitespace-nowrap"
+            style={{
+              left: 3548,
+              top: 2576,
+              color: darkMode ? "#fde68a" : "#92400e",
+            }}
+          >
+            fuel this →
+          </button>
+
+          {/* Aligned quick-action scraps on the drafting baseline */}
           <a
             data-clickable="true"
             href={liveData.profile.github || PROFILE.github}
             target="_blank"
             rel="noreferrer"
-            className="absolute px-3.5 py-2 bg-white text-[#141413] font-marker text-2xl hover:scale-110 transition-transform inline-flex items-center gap-1.5"
-            style={{ left: 2890, top: 2480, transform: "rotate(3.2deg)" }}
+            className="draft-btn absolute px-3.5 py-2 bg-white text-[#141413] font-marker text-2xl hover:scale-105 transition-transform inline-flex items-center gap-1.5"
+            style={{ left: 2890, top: 2536, transform: "rotate(-0.8deg)" }}
           >
-            <RoughBox width={120} height={46} seed={31} stroke="#141413" strokeWidth={1.8} className="absolute inset-0" />
+            <RoughBox width={118} height={44} seed={31} stroke={darkMode ? "rgba(242,239,233,0.5)" : "#141413"} strokeWidth={1.8} className="absolute inset-0" />
             <Github className="w-4 h-4 relative z-10" />
             <span className="relative z-10">github</span>
           </a>
@@ -1161,10 +1199,10 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
             href={liveData.profile.resumeUrl || PROFILE.resumeUrl}
             target="_blank"
             rel="noreferrer"
-            className="absolute px-3.5 py-2 bg-[#fef9c3] text-[#141413] font-marker text-2xl hover:scale-110 transition-transform inline-flex items-center gap-1.5"
-            style={{ left: 3090, top: 2560, transform: "rotate(-4.5deg)" }}
+            className="draft-btn absolute px-3.5 py-2 bg-[#fef9c3] text-[#141413] font-marker text-2xl hover:scale-105 transition-transform inline-flex items-center gap-1.5"
+            style={{ left: 3024, top: 2534, transform: "rotate(0.7deg)" }}
           >
-            <RoughBox width={104} height={46} seed={32} stroke="#141413" strokeWidth={1.7} className="absolute inset-0" />
+            <RoughBox width={98} height={44} seed={32} stroke={darkMode ? "rgba(250,204,21,0.62)" : "#141413"} strokeWidth={1.7} className="absolute inset-0" />
             <FileText className="w-4 h-4 relative z-10" />
             <span className="relative z-10">cv ↗</span>
           </a>
@@ -1174,10 +1212,10 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
             href={liveData.profile.linkedin || PROFILE.linkedin}
             target="_blank"
             rel="noreferrer"
-            className="absolute px-3.5 py-2 bg-white font-marker text-2xl text-[#2563eb] hover:scale-110 transition-transform inline-flex items-center gap-1.5"
-            style={{ left: 3310, top: 2530, transform: "rotate(2.4deg)" }}
+            className="draft-btn absolute px-3.5 py-2 bg-white font-marker text-2xl text-[#2563eb] hover:scale-105 transition-transform inline-flex items-center gap-1.5"
+            style={{ left: 3138, top: 2536, transform: "rotate(-0.5deg)" }}
           >
-            <RoughBox width={128} height={46} seed={33} stroke="#2563eb" strokeWidth={1.8} className="absolute inset-0" />
+            <RoughBox width={124} height={44} seed={33} stroke={darkMode ? "rgba(96,165,250,0.65)" : "#2563eb"} strokeWidth={1.8} className="absolute inset-0" />
             <Linkedin className="w-4 h-4 relative z-10" />
             <span className="relative z-10">linkedin</span>
           </a>
@@ -1185,10 +1223,10 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
           <button
             data-clickable="true"
             onClick={(e) => webPullZone("contact", e.currentTarget)}
-            className="absolute px-3.5 py-2 bg-white font-marker text-2xl text-[#dc2626] hover:scale-110 transition-transform inline-flex items-center gap-1.5"
-            style={{ left: 3490, top: 2490, transform: "rotate(-2.9deg)" }}
+            className="draft-btn absolute px-3.5 py-2 bg-white font-marker text-2xl text-[#dc2626] hover:scale-105 transition-transform inline-flex items-center gap-1.5"
+            style={{ left: 3278, top: 2535, transform: "rotate(0.9deg)" }}
           >
-            <RoughBox width={145} height={46} seed={34} stroke="#dc2626" strokeWidth={1.9} className="absolute inset-0" />
+            <RoughBox width={142} height={44} seed={34} stroke={darkMode ? "rgba(248,113,113,0.65)" : "#dc2626"} strokeWidth={1.9} className="absolute inset-0" />
             <Mail className="w-4 h-4 relative z-10" />
             <span className="relative z-10">sticky note</span>
           </button>
@@ -1202,11 +1240,10 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
                 setEmailCopied(true);
                 window.setTimeout(() => setEmailCopied(false), 1800);
               }}
-              className="absolute px-2.5 py-1 border border-dashed font-mono text-[9.5px] font-bold hover:opacity-100 opacity-75 transition"
+              className="draft-btn absolute px-2.5 py-1.5 border border-dashed font-mono text-[9.5px] font-bold hover:opacity-100 opacity-85 transition"
               style={{
-                left: 3488,
-                top: 2568,
-                transform: "rotate(-1.8deg)",
+                left: 3436,
+                top: 2544,
                 backgroundColor: emailCopied ? "#dcfce7" : "var(--paper)",
                 color: emailCopied ? "#14532d" : "var(--ink)",
                 borderColor: emailCopied ? "#16a34a" : "var(--ink)",
@@ -1333,7 +1370,7 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
                     onClick={(e) => {
                       if (cam.current.moved) e.preventDefault();
                     }}
-                    className="absolute w-[285px] board-paper bg-white border-2 border-[#0a66c2] p-3 shadow-[5px_5px_0_rgba(10,102,194,0.25)] hover:scale-[1.04] hover:z-30 transition-transform flex flex-col gap-2"
+                    className="absolute w-[285px] board-paper studio-dim bg-white border-2 border-[#0a66c2] p-3 shadow-[5px_5px_0_rgba(10,102,194,0.25)] hover:scale-[1.04] hover:z-30 transition-transform flex flex-col gap-2"
                     style={{
                       left: px,
                       top: py,
@@ -1388,15 +1425,32 @@ export function ExcalidrawBoard({ initialData }: { initialData?: any } = {}) {
               }}
               onFocus={() => warmProjectUrl(p.url)}
               onMouseLeave={() => setHoveredNodeId(null)}
-              className="absolute group"
+              className="absolute group power-project-glow"
               style={{
                 left: p.x,
                 top: p.y,
                 width: p.w,
                 height: p.h,
                 transform: `rotate(${p.rotate}deg)`,
+                ["--proj-glow" as string]:
+                  p.id === "wakeup"
+                    ? "rgba(16, 185, 129, 0.34)"
+                    : p.id === "dakhbar"
+                      ? "rgba(245, 158, 11, 0.34)"
+                      : p.id === "syncspace"
+                        ? "rgba(59, 130, 246, 0.34)"
+                        : "rgba(249, 115, 22, 0.34)",
               }}
             >
+              {Array.isArray(p.stack) && p.stack.length > 0 && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none hidden md:flex items-center gap-1 px-2 py-0.5 border border-[#141413]/70 font-mono text-[8px] font-bold bg-[#fef9c3] text-[#141413] shadow-sm absolute top-0 right-10 z-0 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:-translate-y-7 transition-all duration-300"
+                  style={{ transitionTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)" }}
+                >
+                  {p.stack.slice(0, 2).join(" · ")}
+                </div>
+              )}
               <BinderClip rotate={p.rotate * -1.2} className="absolute -top-4 left-1/2 -translate-x-1/2 z-20" />
               <PushPin color={p.markerColor} className="absolute -top-5 -right-2 z-20" />
 

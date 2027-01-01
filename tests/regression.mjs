@@ -365,7 +365,7 @@ async function run() {
     const css = fs.readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf-8");
     const layout = fs.readFileSync(path.join(process.cwd(), "src/app/layout.tsx"), "utf-8");
     const props = fs.readFileSync(path.join(process.cwd(), "src/components/BoardProps.tsx"), "utf-8");
-    assert(css.includes("--bg-board: #fcfcfa") && css.includes("html.dark") && css.includes("--bg-board: #14161b"), "Missing theme CSS vars");
+    assert(css.includes("--bg-board: #f4f3ef") && css.includes("html.dark") && css.includes("--bg-board: #121418"), "Missing theme CSS vars");
     assert(layout.includes("kavi_theme"), "Missing anti-FOUC script");
     assert(props.includes("flip the lights!"), "Missing interactive pull-chain bulb");
     return "Whiteboard ↔ Chalkboard wired";

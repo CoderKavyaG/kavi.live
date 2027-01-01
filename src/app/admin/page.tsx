@@ -2387,9 +2387,9 @@ export default function AdminStudioPage() {
                       Headline
                     </label>
                     <input
-                      value={ss.supportHeadline ?? "fuel the whiteboard"}
+                      value={ss.supportHeadline ?? "keep the lights & servers on"}
                       onChange={(e) => patchSettings({ supportHeadline: e.target.value })}
-                      placeholder="fuel the whiteboard"
+                      placeholder="keep the lights & servers on"
                       className="w-full px-2.5 py-1.5 border border-[#141413] font-mono text-xs"
                     />
                   </div>
@@ -2414,11 +2414,37 @@ export default function AdminStudioPage() {
                     rows={2}
                     value={
                       ss.supportSubcopy ??
-                      "built nights, shipped publicly — chip in a coffee, help cover my X blue tick, or back a build & i'll pin you right here."
+                      "21, final-year CS student building Wakeup, Dakhbar & this whole whiteboard solo after hours. zero ads, zero paywalls — if something here helped, made you smile, or saved you time, you can chip in below (or just share a build, that honestly helps just as much)."
                     }
                     onChange={(e) => patchSettings({ supportSubcopy: e.target.value })}
                     className="w-full px-2.5 py-1.5 border border-[#141413] font-mono text-xs"
                   />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-mono text-[10px] uppercase text-[#141413]/55">
+                      Receipt Footnote
+                    </label>
+                    <input
+                      value={
+                        ss.receiptFooter ??
+                        "i pin every supporter manually right below — zero automated spam links."
+                      }
+                      onChange={(e) => patchSettings({ receiptFooter: e.target.value })}
+                      className="w-full px-2.5 py-1.5 border border-[#141413] font-mono text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-mono text-[10px] uppercase text-[#141413]/55">
+                      Empty Clothesline Tag Label
+                    </label>
+                    <input
+                      value={ss.emptyTagLabel ?? "reserved for supporter #1"}
+                      onChange={(e) => patchSettings({ emptyTagLabel: e.target.value })}
+                      className="w-full px-2.5 py-1.5 border border-[#141413] font-mono text-xs"
+                    />
+                  </div>
                 </div>
               </div>
 

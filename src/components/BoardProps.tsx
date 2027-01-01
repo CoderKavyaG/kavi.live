@@ -144,9 +144,11 @@ export function LightbulbDoodle({
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!onToggle) return;
-    setPulling(true);
+    setPulling(false);
+    // Restart pendulum animation cleanly on rapid clicks
+    window.requestAnimationFrame(() => setPulling(true));
     onToggle();
-    window.setTimeout(() => setPulling(false), 440);
+    window.setTimeout(() => setPulling(false), 2150);
   };
 
   const strokeInk = darkMode ? "#f2efe9" : "#141413";
@@ -173,13 +175,9 @@ export function LightbulbDoodle({
       title="click to flip the studio lights"
       className={`group relative flex flex-col items-center cursor-pointer pointer-events-auto focus:outline-none ${className}`}
     >
-      {/* Glow halo in dark mode or hover */}
+      {/* Wide tungsten radial glow halo controlled by rAF lighting engine */}
       <span
-        className={`absolute -top-3 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full pointer-events-none transition-all duration-300 ${
-          darkMode
-            ? "bg-[#fde047]/30 blur-xl opacity-100 scale-110"
-            : "bg-[#fde047]/40 blur-lg opacity-0 group-hover:opacity-90"
-        }`}
+        className="power-bulb-flare absolute -top-10 left-1/2 w-44 h-44 rounded-full pointer-events-none"
       />
 
       <svg
